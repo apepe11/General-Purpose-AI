@@ -1,0 +1,10 @@
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ea580c; }
+        .chat-bubble-user { background-color: #ea580c; color: #ffffff; border-bottom-right-radius: 4px; }
+        .chat-bubble-ai { background-color: #1e293b; color: #f1f5f9; border-bottom-left-radius: 4px; }
+        .star-rating i { cursor: pointer; transition: color 0.2s; }
+        .star-rating i:hover, .star-rating i.active { color: #f59e0b; }
