@@ -256,13 +256,18 @@
                 </div>
             </div>
             
-            <!-- Input Prompt -->
+        <!-- Input Prompt -->
             <div class="p-4 bg-slate-900 border-t border-slate-800">
                 <div class="max-w-4xl mx-auto relative flex items-end gap-2 bg-slate-800 rounded-2xl border border-slate-700 p-2">
-                    <textarea id="chat-input" rows="1" placeholder="Type something..." class="w-full bg-transparent border-none focus:ring-0 resize-none py-3 pl-4 pr-12 text-white"></textarea>
-                    <button id="send-btn" class="absolute right-3 bottom-3 p-2 text-orange-500 hover:text-orange-400 rounded-full disabled:opacity-50">
-                        <i class="fa-solid fa-paper-plane text-xl"></i>
-                    </button>
+                    <textarea id="chat-input" rows="1" placeholder="Type something..." class="w-full bg-transparent border-none focus:ring-0 resize-none py-3 pl-4 pr-24 text-white"></textarea>
+                    <div class="absolute right-3 bottom-3 flex items-center gap-1">
+                        <button id="mic-btn" class="p-2 text-slate-400 hover:text-orange-500 transition-colors rounded-full" title="Voice Input">
+                            <i class="fa-solid fa-microphone text-xl"></i>
+                        </button>
+                        <button id="send-btn" class="p-2 text-orange-500 hover:text-orange-400 rounded-full disabled:opacity-50 transition-colors" title="Send">
+                            <i class="fa-solid fa-paper-plane text-xl"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -617,6 +622,72 @@
             });
         }
         if (newChatBtn) newChatBtn.addEventListener('click', () => { messagesContainer.innerHTML = ''; emptyState.style.display = 'flex'; messagesContainer.appendChild(emptyState); });
+
+
+// --- VOICE INPUT (Speech Recognition) ---
+        const micBtn = document.getElementById('mic-btn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition && micBtn) {
+            const recognition = new SpeechRecognition();
+            // Set language to English (change to 'it-IT' if you want to speak in Italian)
+            recognition.lang = 'en-US'; 
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            let isRecording = false;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.add('mic-active');
+                chatInput.placeholder = "Listening...";
+            };
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                if (finalTranscript) {
+                    chatInput.value = (chatInput.value + ' ' + finalTranscript).trim();
+                    // Trigger the input event to resize textarea and activate send button
+                    chatInput.dispatchEvent(new Event('input')); 
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                stopRecording();
+            };
+
+            recognition.onend = () => {
+                stopRecording();
+            };
+
+            function stopRecording() {
+                isRecording = false;
+                micBtn.classList.remove('mic-active');
+                chatInput.placeholder = "Type something...";
+                if(recognition) recognition.stop();
+            }
+
+            micBtn.addEventListener('click', () => {
+                if (isRecording) {
+                    stopRecording();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch(e) { 
+                        console.error(e); 
+                    }
+                }
+            });
+        } else if (micBtn) {
+            console.warn("Speech Recognition API is not supported in this browser.");
+            micBtn.style.display = 'none'; // Hide the button if not supported
+        }
     </script>
 </body>
 </html>
