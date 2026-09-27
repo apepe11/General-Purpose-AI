@@ -684,6 +684,15 @@ def index():
     frontend_dir = os.path.join(PROJECT_ROOT, 'frontend')
     return send_from_directory(frontend_dir, 'ui.html')
 
+@app.route('/<path:filename>')
+def serve_static(filename):
+    """Serve file statici (css, js, immagini) dalla cartella frontend."""
+    frontend_dir = os.path.join(PROJECT_ROOT, 'frontend')
+    filepath = os.path.join(frontend_dir, filename)
+    if os.path.isfile(filepath):
+        return send_from_directory(frontend_dir, filename)
+    return jsonify({'error': 'Not found'}), 404
+
 @app.route('/signup', methods=['POST'])
 def signup():
     """Registrazione nuovo utente (homeowner, professional o admin) in SQLite con profilo geografico."""
