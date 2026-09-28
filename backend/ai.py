@@ -279,9 +279,12 @@ def ask_problem_fix_ai(message=None, audio_base64=None, mime_type=None, chat_his
             if ',' in audio_base64:
                 audio_base64 = audio_base64.split(',', 1)[1]
             raw_audio_bytes = base64.b64decode(audio_base64)
+            if not raw_audio_bytes or len(raw_audio_bytes) < 50:
+                raise ValueError("Il file audio decodificato è vuoto o incompleto.")
             current_parts.append(types.Part.from_bytes(data=raw_audio_bytes, mime_type=clean_mime))
         except Exception as e:
             logger.warning(f"Errore decodifica base64 audio: {e}")
+            raise ValueError(f"Impossibile elaborare la registrazione vocale: {e}")
             
         if message:
             current_parts.append(types.Part.from_text(text=message))

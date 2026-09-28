@@ -104,9 +104,18 @@ authForm.addEventListener('submit', async (e) => {
         landingPage.classList.add('hidden');
         authModal.classList.add('hidden');
         
+        const openAdminPanelBtn = document.getElementById('open-admin-panel-btn');
+        if (openAdminPanelBtn) openAdminPanelBtn.classList.toggle('hidden', currentAccountType !== 'admin');
+
         if (currentAccountType === 'professional') {
             proDashboard.classList.remove('hidden');
             loadProDashboard();
+        } else if (currentAccountType === 'admin') {
+            appContainer.classList.remove('hidden');
+            if (adminModal) adminModal.classList.remove('hidden');
+            loadAdminUsers();
+            loadChatHistory();
+            loadUserTickets();
         } else {
             appContainer.classList.remove('hidden');
             loadChatHistory();
@@ -126,11 +135,17 @@ authForm.addEventListener('submit', async (e) => {
 
 const handleLogout = () => {
     currentUser = null; currentAccountType = null;
+    const openAdminPanelBtn = document.getElementById('open-admin-panel-btn');
+    if (openAdminPanelBtn) openAdminPanelBtn.classList.add('hidden');
     if (typeof cancelRecording === 'function') cancelRecording();
     document.querySelectorAll('.voice-audio-element').forEach(a => a.pause());
     appContainer.classList.add('hidden'); proDashboard.classList.add('hidden');
     const adminModal = document.getElementById('admin-modal');
     if (adminModal) adminModal.classList.add('hidden');
+    const hoDashboard = document.getElementById('ho-dashboard');
+    if (hoDashboard) hoDashboard.classList.add('hidden');
+    const proSchedulePage = document.getElementById('pro-schedule-page');
+    if (proSchedulePage) proSchedulePage.classList.add('hidden');
     landingPage.classList.remove('hidden');
 };
 
@@ -175,9 +190,12 @@ const logoutBtn = document.getElementById('logout-btn');
 if(logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 const proLogoutBtn = document.getElementById('pro-logout-btn');
 if(proLogoutBtn) proLogoutBtn.addEventListener('click', handleLogout);
+const proScheduleLogoutBtn = document.getElementById('pro-schedule-logout-btn');
+if(proScheduleLogoutBtn) proScheduleLogoutBtn.addEventListener('click', handleLogout);
 
 const profileMenuBtn = document.getElementById('profile-menu-btn');
 const profileDropdown = document.getElementById('profile-dropdown');
+const menuUserProfileBtn = document.getElementById('menu-user-profile-btn');
 const openProfileBtn = document.getElementById('open-profile-btn');
 const profileModal = document.getElementById('profile-modal');
 const profileForm = document.getElementById('profile-form');
@@ -185,6 +203,22 @@ const profileForm = document.getElementById('profile-form');
 if (profileMenuBtn) {
     profileMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); profileDropdown.classList.toggle('hidden'); });
     document.addEventListener('click', (e) => { if (!profileMenuBtn.contains(e.target) && !profileDropdown.contains(e.target)) profileDropdown.classList.add('hidden'); });
+}
+
+if (menuUserProfileBtn) {
+    menuUserProfileBtn.addEventListener('click', () => {
+        if (profileDropdown) profileDropdown.classList.add('hidden');
+        openUserProfilePage();
+    });
+}
+
+const openAdminPanelBtn = document.getElementById('open-admin-panel-btn');
+if (openAdminPanelBtn) {
+    openAdminPanelBtn.addEventListener('click', () => {
+        if (profileDropdown) profileDropdown.classList.add('hidden');
+        if (adminModal) adminModal.classList.remove('hidden');
+        loadAdminUsers();
+    });
 }
 
 async function openUserProfileModal() {
@@ -231,6 +265,8 @@ async function openUserProfileModal() {
 
             document.getElementById('prof-homeowner-fields').classList.toggle('hidden', !isHome);
             document.getElementById('prof-professional-fields').classList.toggle('hidden', !isPro);
+            const hoDashBtn = document.getElementById('open-ho-dashboard-btn');
+            if (hoDashBtn) hoDashBtn.classList.toggle('hidden', isPro);
 
             const st = data.stats || {};
             const col1Label = document.getElementById('stat-col1-label'); const col1Val = document.getElementById('stat-col1-val');
@@ -334,7 +370,11 @@ profileForm.addEventListener('submit', async (e) => {
         if (res.ok) {
             profileMsg.className = "p-3.5 rounded-xl text-xs text-center font-medium bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 block";
             profileMsg.textContent = "Profilo aggiornato con successo!";
-            setTimeout(() => { profileModal.classList.add('hidden'); profileMsg.classList.add('hidden'); }, 1400);
+            setTimeout(() => { 
+                profileModal.classList.add('hidden'); 
+                profileMsg.classList.add('hidden'); 
+                if (typeof loadUserProfilePage === 'function') loadUserProfilePage();
+            }, 1400);
         } else {
             profileMsg.className = "p-3.5 rounded-xl text-xs text-center font-medium bg-red-950/60 text-red-300 border border-red-500/40 block";
             profileMsg.textContent = resData.error || "Errore durante il salvataggio.";
@@ -443,7 +483,7 @@ function renderProsList(pros, container) {
                         <span class="text-xs text-orange-400 font-semibold uppercase tracking-wider">${p.serviceType}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="openRatingModal('${p.id}', '${escapedName}')" class="text-xs bg-orange-600/20 text-orange-400 border border-orange-500/30 px-2.5 py-1 rounded-lg hover:bg-orange-600 hover:text-white transition-colors font-medium">Valuta</button>
+                        ${currentAccountType === 'homeowner' ? `<button onclick="openRatingModal('${p.id}', '${escapedName}')" class="text-xs bg-orange-600/20 text-orange-400 border border-orange-500/30 px-2.5 py-1 rounded-lg hover:bg-orange-600 hover:text-white transition-colors font-medium">Valuta</button>` : ''}
                         <button onclick="toggleFavorite('${p.id}')" class="text-lg transition-colors ${isFav ? 'text-red-500' : 'text-slate-500 hover:text-red-400'}"><i class="fa-${isFav ? 'solid' : 'regular'} fa-heart"></i></button>
                     </div>
                 </div>
@@ -468,11 +508,16 @@ function renderProsList(pros, container) {
                 </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-700/50 flex items-center justify-between text-[11px]">
-                <span class="text-emerald-400 font-medium flex items-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> Reperibilità &lt; 5 min garantita
-                </span>
-                <span class="text-slate-500 uppercase tracking-wider font-semibold">${p.zone || 'Milano Centro'}</span>
+            <div class="pt-2 border-t border-slate-700/50 flex flex-col gap-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-emerald-400 font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-bolt"></i> Reperibilità &lt; 5 min garantita
+                    </span>
+                    <span class="text-slate-500 uppercase tracking-wider font-semibold">${p.zone || 'Milano Centro'}</span>
+                </div>
+                <button type="button" onclick="openBookingModal('${p.id}', '${escapedName}', '${p.serviceType}')" class="w-full py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow active:scale-95">
+                    <i class="fa-solid fa-calendar-check"></i> Prenota Appuntamento / Orario
+                </button>
             </div>
         `;
         container.appendChild(card);
@@ -588,11 +633,18 @@ async function loadUserTickets() {
                 <td class="p-3.5 whitespace-nowrap">
                     <span class="font-medium text-slate-200 block">${escapeHtml(t.professional_name || 'In attesa')}</span>
                     ${t.professional_phone ? `<span class="text-[11px] text-slate-400 font-mono">${escapeHtml(t.professional_phone)}</span>` : ''}
+                    ${t.scheduled_date && t.scheduled_slot ? `<span class="text-[11px] font-bold text-sky-400 block mt-1"><i class="fa-solid fa-calendar-check mr-1"></i>${t.scheduled_date} (${t.scheduled_slot})</span>` : ''}
                 </td>
                 <td class="p-3.5 text-right whitespace-nowrap">
-                    <button onclick="openProsWithCategory('${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-orange-600/80 hover:bg-orange-600 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 shadow">
-                        <i class="fa-solid fa-user-plus text-[10px]"></i> Assegna
-                    </button>
+                    ${t.professional_id ? `
+                        <button onclick="openBookingModal('${t.professional_id}', '${escapeHtml(t.professional_name || 'Professionista')}', '${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 shadow">
+                            <i class="fa-solid fa-clock text-[10px]"></i> ${t.scheduled_date ? 'Cambia Orario' : 'Fissa Orario'}
+                        </button>
+                    ` : `
+                        <button onclick="openProsWithCategory('${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-orange-600/80 hover:bg-orange-600 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 shadow">
+                            <i class="fa-solid fa-user-plus text-[10px]"></i> Assegna
+                        </button>
+                    `}
                 </td>
             `;
             tableBody.appendChild(row);
@@ -604,14 +656,18 @@ async function loadUserTickets() {
 const ratingModal = document.getElementById('rating-modal');
 let currentQualityRating = 5;
 let currentPunctualityRating = 5;
+let currentAppServiceRating = 5;
+let currentRatingTicketId = null;
 
 function updateRatingPreview() {
     const qualBadge = document.getElementById('quality-score-badge');
     const punctBadge = document.getElementById('punctuality-score-badge');
+    const appServiceBadge = document.getElementById('app-service-score-badge');
     const liveScore = document.getElementById('live-calc-score');
 
     if (qualBadge) qualBadge.textContent = `${currentQualityRating}.0 ★`;
     if (punctBadge) punctBadge.textContent = `${currentPunctualityRating}.0 ★`;
+    if (appServiceBadge) appServiceBadge.textContent = `${currentAppServiceRating}.0 ★`;
 
     const score = ((currentQualityRating * 0.6) + (currentPunctualityRating * 0.4)).toFixed(2);
     if (liveScore) liveScore.textContent = score;
@@ -631,18 +687,40 @@ function updateRatingPreview() {
             s.classList.remove('text-orange-500'); s.classList.add('text-slate-600');
         }
     });
+
+    document.querySelectorAll('#star-app-service-container i').forEach(s => {
+        if (parseInt(s.dataset.value) <= currentAppServiceRating) {
+            s.classList.add('text-purple-400'); s.classList.remove('text-slate-600');
+        } else {
+            s.classList.remove('text-purple-400'); s.classList.add('text-slate-600');
+        }
+    });
 }
 
-window.openRatingModal = function(profId, profName) {
-    ratingTargetId = profId; currentQualityRating = 5; currentPunctualityRating = 5;
-    document.getElementById('rating-target-name').textContent = profName || 'Professionista';
-    document.getElementById('rating-desc').value = '';
+window.openRatingModal = function(profId, profName, ticketId = null) {
+    if (currentAccountType !== 'homeowner') {
+        alert("Accesso negato: solo i clienti (homeowner) possono valutare l'intervento e il servizio dell'applicazione.");
+        return;
+    }
+    ratingTargetId = profId;
+    currentRatingTicketId = ticketId;
+    currentQualityRating = 5;
+    currentPunctualityRating = 5;
+    currentAppServiceRating = 5;
+    
+    const targetNameEl = document.getElementById('rating-target-name');
+    if (targetNameEl) targetNameEl.textContent = profName ? `Tecnico: ${profName}` : 'Professionista Affiliato';
+    const descEl = document.getElementById('rating-desc');
+    if (descEl) descEl.value = '';
+    
     updateRatingPreview();
-    ratingModal.classList.remove('hidden');
+    if (ratingModal) ratingModal.classList.remove('hidden');
 };
 
 const closeRatingBtn = document.getElementById('close-rating-btn');
-if (closeRatingBtn) closeRatingBtn.addEventListener('click', () => ratingModal.classList.add('hidden'));
+if (closeRatingBtn && ratingModal) {
+    closeRatingBtn.addEventListener('click', () => ratingModal.classList.add('hidden'));
+}
 
 document.querySelectorAll('#star-quality-container i').forEach(star => {
     star.addEventListener('click', (e) => { currentQualityRating = parseInt(e.target.dataset.value); updateRatingPreview(); });
@@ -652,20 +730,163 @@ document.querySelectorAll('#star-punctuality-container i').forEach(star => {
     star.addEventListener('click', (e) => { currentPunctualityRating = parseInt(e.target.dataset.value); updateRatingPreview(); });
 });
 
+document.querySelectorAll('#star-app-service-container i').forEach(star => {
+    star.addEventListener('click', (e) => { currentAppServiceRating = parseInt(e.target.dataset.value); updateRatingPreview(); });
+});
+
 const submitRatingBtn = document.getElementById('submit-rating-btn');
 if (submitRatingBtn) {
     submitRatingBtn.addEventListener('click', async () => {
+        if (currentAccountType !== 'homeowner') {
+            alert("Operazione non consentita: solo i clienti possono inviare recensioni.");
+            return;
+        }
         if (!ratingTargetId) return;
-        const desc = document.getElementById('rating-desc').value.trim();
+        const desc = document.getElementById('rating-desc') ? document.getElementById('rating-desc').value.trim() : '';
         
         try {
             const res = await fetch(`${BACKEND_URL}/interventions`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ professionalId: ratingTargetId, homeownerId: currentUser, qualityRating: currentQualityRating, punctualityRating: currentPunctualityRating, description: desc })
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    professionalId: ratingTargetId,
+                    homeownerId: currentUser,
+                    qualityRating: currentQualityRating,
+                    punctualityRating: currentPunctualityRating,
+                    appServiceRating: currentAppServiceRating,
+                    description: desc,
+                    ticketId: currentRatingTicketId
+                })
             });
-            if (res.ok) { ratingModal.classList.add('hidden'); loadProfessionals(); } 
-            else { alert("Errore nell'invio della recensione"); }
-        } catch (e) { alert("Errore invio valutazione: " + e.message); }
+            const data = await res.json();
+            if (res.ok) { 
+                if (ratingModal) ratingModal.classList.add('hidden'); 
+                alert("Grazie! Le tue valutazioni sull'intervento e sul servizio dell'applicazione sono state registrate con successo.");
+                loadProfessionals(); 
+                if (typeof loadUserProfilePage === 'function') loadUserProfilePage();
+            } else {
+                alert(data.error || "Errore nell'invio della recensione");
+            }
+        } catch (e) {
+            alert("Errore invio valutazione: " + e.message);
+        }
+    });
+}
+
+// ==========================================
+// VALUTAZIONE DIRETTA SERVIZIO APPLICAZIONE
+// ==========================================
+const appFeedbackModal = document.getElementById('app-feedback-modal');
+let currentAppStandaloneRating = 5;
+let currentAiAccRating = 5;
+let currentEaseRating = 5;
+
+function updateAppFeedbackPreview() {
+    const appBadge = document.getElementById('app-standalone-score-badge');
+    const aiBadge = document.getElementById('ai-acc-score-badge');
+    const easeBadge = document.getElementById('ease-score-badge');
+
+    if (appBadge) appBadge.textContent = `${currentAppStandaloneRating}.0 ★`;
+    if (aiBadge) aiBadge.textContent = `${currentAiAccRating}.0 ★`;
+    if (easeBadge) easeBadge.textContent = `${currentEaseRating}.0 ★`;
+
+    document.querySelectorAll('#star-app-standalone-container i').forEach(s => {
+        if (parseInt(s.dataset.value) <= currentAppStandaloneRating) {
+            s.classList.add('text-purple-400'); s.classList.remove('text-slate-600');
+        } else {
+            s.classList.remove('text-purple-400'); s.classList.add('text-slate-600');
+        }
+    });
+
+    document.querySelectorAll('#star-ai-acc-container i').forEach(s => {
+        if (parseInt(s.dataset.value) <= currentAiAccRating) {
+            s.classList.add('text-amber-400'); s.classList.remove('text-slate-600');
+        } else {
+            s.classList.remove('text-amber-400'); s.classList.add('text-slate-600');
+        }
+    });
+
+    document.querySelectorAll('#star-ease-container i').forEach(s => {
+        if (parseInt(s.dataset.value) <= currentEaseRating) {
+            s.classList.add('text-emerald-400'); s.classList.remove('text-slate-600');
+        } else {
+            s.classList.remove('text-emerald-400'); s.classList.add('text-slate-600');
+        }
+    });
+}
+
+window.openAppFeedbackModal = function() {
+    if (currentAccountType !== 'homeowner') {
+        alert("Accesso negato: solo i clienti privati (homeowner) possono valutare il servizio dell'applicazione.");
+        return;
+    }
+    currentAppStandaloneRating = 5;
+    currentAiAccRating = 5;
+    currentEaseRating = 5;
+    const txt = document.getElementById('app-feedback-text');
+    if (txt) txt.value = '';
+    updateAppFeedbackPreview();
+    if (appFeedbackModal) appFeedbackModal.classList.remove('hidden');
+};
+
+const closeAppFeedbackBtn = document.getElementById('close-app-feedback-btn');
+if (closeAppFeedbackBtn && appFeedbackModal) {
+    closeAppFeedbackBtn.addEventListener('click', () => appFeedbackModal.classList.add('hidden'));
+}
+
+document.querySelectorAll('#star-app-standalone-container i').forEach(star => {
+    star.addEventListener('click', (e) => {
+        currentAppStandaloneRating = parseInt(e.target.dataset.value);
+        updateAppFeedbackPreview();
+    });
+});
+
+document.querySelectorAll('#star-ai-acc-container i').forEach(star => {
+    star.addEventListener('click', (e) => {
+        currentAiAccRating = parseInt(e.target.dataset.value);
+        updateAppFeedbackPreview();
+    });
+});
+
+document.querySelectorAll('#star-ease-container i').forEach(star => {
+    star.addEventListener('click', (e) => {
+        currentEaseRating = parseInt(e.target.dataset.value);
+        updateAppFeedbackPreview();
+    });
+});
+
+const submitAppFeedbackBtn = document.getElementById('submit-app-feedback-btn');
+if (submitAppFeedbackBtn) {
+    submitAppFeedbackBtn.addEventListener('click', async () => {
+        if (currentAccountType !== 'homeowner') {
+            alert("Operazione non consentita: solo i clienti possono inviare recensioni sul servizio dell'applicazione.");
+            return;
+        }
+        const text = document.getElementById('app-feedback-text') ? document.getElementById('app-feedback-text').value.trim() : '';
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/app-feedback`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentUser,
+                    serviceRating: currentAppStandaloneRating,
+                    aiAccuracyRating: currentAiAccRating,
+                    easeOfUseRating: currentEaseRating,
+                    feedbackText: text
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                if (appFeedbackModal) appFeedbackModal.classList.add('hidden');
+                alert("Grazie per il tuo prezioso parere! La tua valutazione del servizio Problem-Fix AI è stata registrata.");
+                if (typeof loadUserProfilePage === 'function') loadUserProfilePage();
+            } else {
+                alert(data.error || "Errore durante l'invio della valutazione");
+            }
+        } catch (e) {
+            alert("Errore invio valutazione app: " + e.message);
+        }
     });
 }
 
@@ -747,6 +968,13 @@ async function loadProDashboard() {
         const activeTickets = tickets.filter(t => t.status === 'pending' || t.status === 'in_progress');
         if (countBadge) countBadge.textContent = `${activeTickets.length} Attivi`;
 
+        const scheduledTickets = tickets.filter(t => t.scheduledDate);
+        const navAptBadge = document.getElementById('pro-nav-appointments-badge');
+        if (navAptBadge) {
+            navAptBadge.textContent = scheduledTickets.length;
+            navAptBadge.classList.toggle('hidden', scheduledTickets.length === 0);
+        }
+
         const ticketsList = document.getElementById('dash-tickets-list');
         ticketsList.innerHTML = '';
         
@@ -787,6 +1015,19 @@ async function loadProDashboard() {
                     actionButtons = '<span class="text-xs text-red-400 font-mono"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Penalità applicata al Reliability Score</span>';
                 }
 
+                let scheduleBadge = '';
+                if (t.scheduledDate && t.scheduledSlot) {
+                    scheduleBadge = `<span class="px-2.5 py-0.5 rounded text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1"><i class="fa-solid fa-calendar-check"></i> ${t.scheduledDate} (${t.scheduledSlot})</span>`;
+                } else {
+                    scheduleBadge = `<span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1"><i class="fa-solid fa-clock"></i> Orario da fissare</span>`;
+                }
+
+                const schedActionBtn = `
+                    <button type="button" onclick="openScheduleTicketModal('${t.id}', '${escapeHtml(t.clientName || 'Cliente')}', '${escapeHtml(t.diagnosis || '')}', '${t.scheduledDate || ''}', '${t.scheduledSlot || ''}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition-all shadow">
+                        <i class="fa-solid fa-calendar-days"></i> ${t.scheduledDate ? 'Modifica Orario' : 'Pianifica Orario'}
+                    </button>
+                `;
+
                 const partsHtml = t.suggestedParts ? `
                     <div class="bg-amber-950/20 border border-amber-500/30 rounded-xl p-3.5 mt-3">
                         <div class="flex items-center gap-2 mb-1.5 text-amber-400 text-xs font-bold uppercase tracking-wider">
@@ -804,6 +1045,7 @@ async function loadProDashboard() {
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                             <div class="flex flex-wrap items-center gap-2">
                                 ${statusBadge}
+                                ${scheduleBadge}
                                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-orange-600/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">${t.category}</span>
                                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1">
                                     <i class="fa-solid fa-fire"></i> Urgenza: ${t.urgency}
@@ -836,6 +1078,7 @@ async function loadProDashboard() {
                                 </div>
                                 <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
                                     ${actionButtons}
+                                    ${schedActionBtn}
                                 </div>
                             </div>
                         </div>
@@ -876,6 +1119,11 @@ async function loadProDashboard() {
                     </div>
                 `;
             });
+        }
+
+        // Carica automaticamente anche l'agenda oraria del professionista
+        if (typeof loadProAgenda === 'function') {
+            loadProAgenda();
         }
     } catch (e) { console.error("Error loading pro dashboard:", e); }
 }
@@ -1243,8 +1491,19 @@ function appendVoiceMessage(audioUrl, durationSec, durationFormatted) {
 
 function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
+        if (!blob || blob.size === 0) {
+            resolve('');
+            return;
+        }
         const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result.split(',')[1]);
+        reader.onloadend = () => {
+            const res = reader.result;
+            if (typeof res === 'string' && res.includes(',')) {
+                resolve(res.split(',')[1]);
+            } else {
+                resolve('');
+            }
+        };
         reader.onerror = reject;
         reader.readAsDataURL(blob);
     });
@@ -1269,13 +1528,20 @@ async function sendTextToGemini(text) {
     }
 }
 
-async function sendAudioToGemini(blob) {
+async function sendAudioToGemini(blob, mimeType) {
     showAiLoading("Problem-Fix AI sta ascoltando il messaggio vocale...");
     try {
+        if (!blob || blob.size < 100) {
+            throw new Error("L'audio registrato è troppo breve o vuoto. Riprova a parlare più a lungo prima di inviare.");
+        }
         const base64Audio = await blobToBase64(blob);
+        if (!base64Audio) {
+            throw new Error("Impossibile estrarre i dati della registrazione vocale.");
+        }
+        const actualMime = mimeType || blob.type || activeAudioMimeType || 'audio/webm';
         const res = await fetch(`${BACKEND_URL}/api/chat`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: currentUser, audio: base64Audio, mimeType: activeAudioMimeType || 'audio/webm', interactionId: currentInteractionId })
+            body: JSON.stringify({ userId: currentUser, audio: base64Audio, mimeType: actualMime, interactionId: currentInteractionId })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Errore nella comprensione del vocale');
@@ -1290,8 +1556,19 @@ async function sendAudioToGemini(blob) {
 }
 
 function getBestSupportedMimeType() {
-    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/aac'];
-    for (const t of types) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
+    const types = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/aac',
+        'audio/ogg;codecs=opus',
+        'audio/ogg'
+    ];
+    for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) {
+            return t;
+        }
+    }
     return '';
 }
 
@@ -1311,28 +1588,44 @@ async function startRecording() {
     catch (err) { alert("Impossibile accedere al microfono. Verifica i permessi nelle impostazioni del browser."); return; }
 
     activeAudioMimeType = getBestSupportedMimeType();
-    try { mediaRecorder = activeAudioMimeType ? new MediaRecorder(mediaStream, { mimeType: activeAudioMimeType }) : new MediaRecorder(mediaStream); } 
-    catch (e) { mediaRecorder = new MediaRecorder(mediaStream); }
+    try { 
+        mediaRecorder = activeAudioMimeType ? new MediaRecorder(mediaStream, { mimeType: activeAudioMimeType }) : new MediaRecorder(mediaStream); 
+    } catch (e) { 
+        console.warn("Fallback MediaRecorder default:", e);
+        mediaRecorder = new MediaRecorder(mediaStream); 
+    }
 
-    recordedChunks = []; isCancelingRecord = false;
-    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+    recordedChunks = []; 
+    isCancelingRecord = false;
+    mediaRecorder.ondataavailable = (e) => { 
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data); 
+    };
 
     mediaRecorder.onstop = () => {
         if (recordingTimerInterval) { clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
         if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
         if (isCancelingRecord) { recordedChunks = []; resetRecordingUI(); return; }
 
-        const blob = new Blob(recordedChunks, { type: activeAudioMimeType || 'audio/webm' });
-        recordedChunks = []; resetRecordingUI();
+        const actualMime = (mediaRecorder && mediaRecorder.mimeType) || activeAudioMimeType || 'audio/webm';
+        const blob = new Blob(recordedChunks, { type: actualMime });
+        recordedChunks = []; 
+        resetRecordingUI();
+
+        if (!blob || blob.size < 100) {
+            appendAiMessage("⚠️ Nessun audio rilevato. Assicurati che il microfono sia funzionante e autorizzato nel browser, quindi riprova a parlare prima di inviare.", false);
+            return;
+        }
+
         const audioUrl = URL.createObjectURL(blob);
         const finalSec = Math.max(1, recordingDurationSec);
         const formattedDuration = formatTime(finalSec);
 
         appendVoiceMessage(audioUrl, finalSec, formattedDuration);
-        sendAudioToGemini(blob);
+        sendAudioToGemini(blob, actualMime);
     };
 
-    mediaRecorder.start(100);
+    // Avvio registrazione continuo senza timeslice (risolve il blocco MP4 su Safari macOS e frammentazioni WebM)
+    mediaRecorder.start();
     normalInputBar.classList.add('hidden');
     recordingBar.classList.remove('hidden');
 
@@ -1353,7 +1646,17 @@ function cancelRecording() {
 }
 
 function sendRecording() {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') { isCancelingRecord = false; mediaRecorder.stop(); }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') { 
+        isCancelingRecord = false; 
+        try {
+            if (mediaRecorder.state === 'recording') {
+                mediaRecorder.requestData();
+            }
+        } catch (e) {
+            console.warn("requestData non disponibile o fallito:", e);
+        }
+        mediaRecorder.stop(); 
+    }
 }
 
 if (micBtn) micBtn.addEventListener('click', startRecording);
@@ -1578,84 +1881,503 @@ async function startNewTicketFlow() {
     }
 }
 
-// --- HOMEOWNER FULL DASHBOARD LOGIC ---
+// --- USER PROFILE PAGE & DASHBOARD LOGIC ---
 const hoDashboard = document.getElementById('ho-dashboard');
 const openHoDashboardBtn = document.getElementById('open-ho-dashboard-btn');
 const closeHoDashboardBtn = document.getElementById('close-ho-dashboard-btn');
+const profPageNewTicketBtn = document.getElementById('prof-page-new-ticket-btn');
+const profPageEditBtn = document.getElementById('prof-page-edit-btn');
+
+function openUserProfilePage() {
+    if (profileDropdown) profileDropdown.classList.add('hidden');
+    if (profileModal) profileModal.classList.add('hidden');
+    if (userTicketsModal) userTicketsModal.classList.add('hidden');
+    if (prosModal) prosModal.classList.add('hidden');
+    const adminModal = document.getElementById('admin-modal');
+    if (adminModal) adminModal.classList.add('hidden');
+
+    if (appContainer) appContainer.classList.add('hidden');
+    if (hoDashboard) {
+        hoDashboard.classList.remove('hidden');
+        setActiveProfTab('all');
+        loadUserProfilePage();
+    }
+}
+window.openUserProfilePage = openUserProfilePage;
 
 if (openHoDashboardBtn) {
-    openHoDashboardBtn.addEventListener('click', () => {
-        const profileModal = document.getElementById('profile-modal');
-        if (profileModal) profileModal.classList.add('hidden');
-        document.getElementById('app-container').classList.add('hidden');
-        hoDashboard.classList.remove('hidden');
-        loadHoDashboardData();
-    });
+    openHoDashboardBtn.addEventListener('click', openUserProfilePage);
 }
 
 if (closeHoDashboardBtn) {
     closeHoDashboardBtn.addEventListener('click', () => {
-        hoDashboard.classList.add('hidden');
-        document.getElementById('app-container').classList.remove('hidden');
+        if (hoDashboard) hoDashboard.classList.add('hidden');
+        if (appContainer) appContainer.classList.remove('hidden');
     });
 }
 
-async function loadHoDashboardData() {
-    if (!currentUser) return;
-    try {
-        const profileRes = await fetch(`${BACKEND_URL}/profile/${currentUser}`);
-        if (profileRes.ok) {
-            const data = await profileRes.json();
-            document.getElementById('ho-dash-profile-info').innerHTML = `
-                <div><span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Full Name</span><strong class="text-white text-base">${data.firstName || ''} ${data.lastName || ''}</strong></div>
-                <div><span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Home Address</span><strong class="text-white text-base">${data.address || 'Not specified'}</strong></div>
-                <div><span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Service Area</span><strong class="text-white text-base">${data.zone || 'Milano Centro'}, ${data.city || 'Milano'}</strong></div>
-                <div><span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tickets Created in Chat</span><strong class="text-emerald-400 text-2xl font-mono">${data.stats?.totalTickets || 0}</strong></div>
-            `;
+if (profPageNewTicketBtn) {
+    profPageNewTicketBtn.addEventListener('click', () => {
+        if (hoDashboard) hoDashboard.classList.add('hidden');
+        if (appContainer) appContainer.classList.remove('hidden');
+        startNewTicketFlow();
+    });
+}
+
+if (profPageEditBtn) {
+    profPageEditBtn.addEventListener('click', openUserProfileModal);
+}
+
+// Tab Switching
+const tabProfAll = document.getElementById('tab-prof-all');
+const tabProfCurrent = document.getElementById('tab-prof-current');
+const tabProfOld = document.getElementById('tab-prof-old');
+const tabProfPros = document.getElementById('tab-prof-pros');
+const secCurrent = document.getElementById('section-current-tickets');
+const secOld = document.getElementById('section-old-tickets');
+const secPros = document.getElementById('section-recent-pros');
+
+function setActiveProfTab(tab) {
+    const tabs = [
+        { btn: tabProfAll, id: 'all' },
+        { btn: tabProfCurrent, id: 'current' },
+        { btn: tabProfOld, id: 'old' },
+        { btn: tabProfPros, id: 'pros' }
+    ];
+
+    tabs.forEach(t => {
+        if (!t.btn) return;
+        if (t.id === tab) {
+            t.btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-orange-600 text-white shadow-sm flex items-center gap-2";
+        } else {
+            t.btn.className = "px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2";
         }
-    } catch (e) { console.error("Error loading dashboard profile", e); }
+    });
 
+    if (tab === 'all') {
+        if (secCurrent) secCurrent.classList.remove('hidden');
+        if (secOld) secOld.classList.remove('hidden');
+        if (secPros) secPros.classList.remove('hidden');
+    } else if (tab === 'current') {
+        if (secCurrent) secCurrent.classList.remove('hidden');
+        if (secOld) secOld.classList.add('hidden');
+        if (secPros) secPros.classList.add('hidden');
+    } else if (tab === 'old') {
+        if (secCurrent) secCurrent.classList.add('hidden');
+        if (secOld) secOld.classList.remove('hidden');
+        if (secPros) secPros.classList.add('hidden');
+    } else if (tab === 'pros') {
+        if (secCurrent) secCurrent.classList.add('hidden');
+        if (secOld) secOld.classList.add('hidden');
+        if (secPros) secPros.classList.remove('hidden');
+    }
+}
+
+if (tabProfAll) tabProfAll.addEventListener('click', () => setActiveProfTab('all'));
+if (tabProfCurrent) tabProfCurrent.addEventListener('click', () => setActiveProfTab('current'));
+if (tabProfOld) tabProfOld.addEventListener('click', () => setActiveProfTab('old'));
+if (tabProfPros) tabProfPros.addEventListener('click', () => setActiveProfTab('pros'));
+
+function getServiceCategoryIcon(cat) {
+    const s = (cat || '').toLowerCase();
+    if (s.includes('idraul') || s.includes('plumb')) return 'fa-solid fa-faucet-drip text-blue-400';
+    if (s.includes('elettr') || s.includes('elect')) return 'fa-solid fa-bolt text-yellow-400';
+    if (s.includes('giardin') || s.includes('garden')) return 'fa-solid fa-leaf text-emerald-400';
+    if (s.includes('mura') || s.includes('mason') || s.includes('ediliz')) return 'fa-solid fa-trowel-bricks text-amber-500';
+    if (s.includes('tv') || s.includes('anten')) return 'fa-solid fa-tv text-purple-400';
+    if (s.includes('carpenter') || s.includes('fabbro') || s.includes('serram')) return 'fa-solid fa-hammer text-orange-400';
+    if (s.includes('paint') || s.includes('imbianch') || s.includes('tinteg')) return 'fa-solid fa-paint-roller text-pink-400';
+    if (s.includes('clima')) return 'fa-solid fa-snowflake text-cyan-400';
+    if (s.includes('riscald')) return 'fa-solid fa-fire-flame-curved text-red-400';
+    return 'fa-solid fa-wrench text-orange-400';
+}
+
+window.startTicketWithPro = function(proId, serviceType, proName) {
+    if (hoDashboard) hoDashboard.classList.add('hidden');
+    if (appContainer) appContainer.classList.remove('hidden');
+    
+    const cat = serviceType || 'Manutenzione';
+    const text = `Ciao Problem-Fix AI, vorrei richiedere un intervento di ${cat} con il professionista ${proName || 'assegnato'}.`;
+    if (window.quickFillTicketIssue) {
+        window.quickFillTicketIssue(text);
+    }
+};
+
+async function loadUserProfilePage() {
+    if (!currentUser) return;
+    
     try {
-        const ticketsRes = await fetch(`${BACKEND_URL}/api/tickets?user_id=${currentUser}`);
-        if (ticketsRes.ok) {
-            const tickets = await ticketsRes.json();
-            const list = document.getElementById('ho-dash-history-list');
-            list.innerHTML = '';
-            if (tickets.length === 0) {
-                list.innerHTML = `<div class="col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-8 text-center text-slate-500"><i class="fa-solid fa-comment-slash text-3xl mb-2 text-slate-600 block"></i>You haven't generated any interventions via AI chat yet.</div>`;
-            } else {
-                tickets.forEach(t => {
-                    const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-US') : '-';
-                    let statusBadge = '<span class="text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Pending</span>';
-                    if (t.status === 'completed') statusBadge = '<span class="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Completed</span>';
-                    else if (t.status === 'rejected') statusBadge = '<span class="text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Rejected</span>';
-                    else if (t.status === 'in_progress') statusBadge = '<span class="text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">In Progress</span>';
+        const res = await fetch(`${BACKEND_URL}/api/user-profile-summary/${currentUser}`);
+        if (!res.ok) throw new Error("Errore durante il caricamento del riepilogo profilo.");
+        const data = await res.json();
+        
+        const u = data.user || {};
+        const currentTickets = data.currentTickets || [];
+        const oldTickets = data.oldTickets || [];
+        const recentPros = data.recentProfessionals || [];
+        const stats = data.stats || {};
+        
+        // 1. Popola Hero Profilo
+        const avatarEl = document.getElementById('prof-page-avatar');
+        const nameEl = document.getElementById('prof-page-fullname');
+        const tagEl = document.getElementById('prof-page-username-tag');
+        const rolePill = document.getElementById('prof-page-role-pill');
+        const addrEl = document.getElementById('prof-page-address-text');
+        const phoneEl = document.getElementById('prof-page-phone-text');
+        const zoneEl = document.getElementById('prof-page-zone-text');
+        
+        const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || 'Cliente';
+        const initials = ((u.firstName ? u.firstName[0] : '') + (u.lastName ? u.lastName[0] : '')).toUpperCase() || (u.username ? u.username.slice(0, 2).toUpperCase() : 'CU');
+        
+        if (avatarEl) avatarEl.textContent = initials;
+        if (nameEl) nameEl.textContent = fullName;
+        if (tagEl) tagEl.textContent = `@${u.username || 'utente'}`;
+        if (rolePill) rolePill.textContent = u.accountType === 'professional' ? 'Professionista' : 'Cliente Residenziale';
+        if (addrEl) addrEl.textContent = u.address || 'Milano Centro';
+        if (phoneEl) phoneEl.textContent = u.phoneNumber || '+39 02 8912345';
+        if (zoneEl) zoneEl.textContent = `Area Pilota: ${u.zone || 'Milano Centro'}`;
+        
+        // 2. Popola KPI Cards
+        const kpiCurrent = document.getElementById('stat-kpi-current-tickets');
+        const kpiOld = document.getElementById('stat-kpi-old-tickets');
+        const kpiPros = document.getElementById('stat-kpi-recent-pros');
+        const kpiRating = document.getElementById('stat-kpi-avg-rating');
+        
+        if (kpiCurrent) kpiCurrent.textContent = currentTickets.length;
+        if (kpiOld) kpiOld.textContent = oldTickets.length;
+        if (kpiPros) kpiPros.textContent = recentPros.length;
+        if (kpiRating) {
+            const avgGiven = stats.avgRatingGiven ?? 5.0;
+            const avgApp = stats.avgAppServiceRating ?? 5.0;
+            kpiRating.textContent = `${avgGiven.toFixed(1)} ★`;
+            kpiRating.title = `Interventi Tecnici: ${avgGiven.toFixed(1)} ★ | Servizio App: ${avgApp.toFixed(1)} ★`;
+        }
 
-                    list.innerHTML += `
-                        <div class="bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-xl p-5 shadow transition-colors flex flex-col justify-between">
-                            <div>
-                                <div class="flex justify-between items-start mb-3 border-b border-slate-700/60 pb-3">
-                                    <div>
-                                        <span class="text-xs font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-wrench"></i> ${t.category}</span>
-                                        <p class="text-slate-400 text-xs mt-1"><i class="fa-regular fa-calendar mr-1"></i> Request Date: ${dateStr}</p>
-                                    </div>
-                                    ${statusBadge}
+        const rateAppBtn = document.getElementById('prof-page-rate-app-btn');
+        if (rateAppBtn) rateAppBtn.classList.toggle('hidden', currentAccountType !== 'homeowner');
+        const appFeedbackBanner = document.getElementById('prof-app-feedback-banner');
+        if (appFeedbackBanner) appFeedbackBanner.classList.toggle('hidden', currentAccountType !== 'homeowner');
+        
+        // Tab & section badges
+        const badgeCurrent = document.getElementById('tab-badge-current');
+        const badgeOld = document.getElementById('tab-badge-old');
+        const badgePros = document.getElementById('tab-badge-pros');
+        const countCurrent = document.getElementById('prof-current-count-badge');
+        const countOld = document.getElementById('prof-old-count-badge');
+        const countPros = document.getElementById('prof-pros-count-badge');
+        
+        if (badgeCurrent) badgeCurrent.textContent = currentTickets.length;
+        if (badgeOld) badgeOld.textContent = oldTickets.length;
+        if (badgePros) badgePros.textContent = recentPros.length;
+        if (countCurrent) countCurrent.textContent = `${currentTickets.length} Attivi`;
+        if (countOld) countOld.textContent = `${oldTickets.length} Conclusi`;
+        if (countPros) countPros.textContent = `${recentPros.length} Tecnici`;
+        
+        // 3. Render Sezione 1: Ticket Attuali
+        const currentContainer = document.getElementById('prof-current-tickets-list');
+        if (currentContainer) {
+            if (currentTickets.length === 0) {
+                currentContainer.innerHTML = `
+                    <div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl border border-amber-500/20">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-white">Nessun ticket attivo al momento</h4>
+                        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Tutti i tuoi interventi risultano completati. Descrivi un nuovo problema nella chat per ricevere una diagnosi AI immediata e aprire un ordine di lavoro.</p>
+                        <button onclick="document.getElementById('prof-page-new-ticket-btn').click()" class="mt-4 px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-xl text-xs font-bold shadow hover:from-orange-500 hover:to-amber-500 transition-all inline-flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> Apri Nuovo Ticket con AI
+                        </button>
+                    </div>
+                `;
+            } else {
+                currentContainer.innerHTML = currentTickets.map(t => {
+                    const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+                    const iconClass = getServiceCategoryIcon(t.category);
+                    
+                    let urgBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Urgente 24h</span>';
+                    const urg = (t.urgency || '').toLowerCase();
+                    if (urg.includes('emergenza') || urg.includes('2h')) {
+                        urgBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">Emergenza &lt;2h</span>';
+                    } else if (urg.includes('programmabile')) {
+                        urgBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">Programmabile</span>';
+                    }
+                    
+                    let statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">In Attesa</span>';
+                    const st = (t.status || '').toLowerCase();
+                    if (st === 'confirmed') statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Confermato</span>';
+                    else if (st === 'in_progress') statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">In Corso</span>';
+                    
+                    const shortId = t.id ? t.id.slice(0, 8) : 'TICK';
+                    
+                    const proBox = t.professionalId ? `
+                        <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800/90 flex items-center justify-between mb-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center text-xs font-bold border border-orange-500/20">
+                                    <i class="fa-solid fa-user-tie"></i>
                                 </div>
-                                <p class="text-sm text-slate-200 mb-4 line-clamp-3 leading-relaxed" title="${t.diagnosis}">
-                                    <strong class="text-slate-400 block mb-1 text-[11px] uppercase">AI Diagnosis:</strong>${t.diagnosis}
-                                </p>
+                                <div>
+                                    <span class="text-xs font-semibold text-white block">${escapeHtml(t.professionalName)}</span>
+                                    ${t.professionalPhone ? `<a href="tel:${escapeHtml(t.professionalPhone)}" class="text-[11px] text-orange-400 font-mono hover:underline flex items-center gap-1 mt-0.5"><i class="fa-solid fa-phone text-[9px]"></i> ${escapeHtml(t.professionalPhone)}</a>` : ''}
+                                </div>
                             </div>
-                            <div class="bg-slate-900/60 rounded-lg p-3 text-xs flex justify-between items-center border border-slate-800">
-                                <span class="text-slate-300"><i class="fa-solid fa-user-tie text-slate-500 mr-1"></i> <strong>Pro:</strong> ${t.professional_name || 'Unassigned'}</span>
-                                ${t.status === 'completed' ? `<span class="text-orange-500 font-semibold"><i class="fa-solid fa-star"></i> Rated</span>` : ''}
+                            ${t.professionalPhone ? `<a href="tel:${escapeHtml(t.professionalPhone)}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 border border-slate-700"><i class="fa-solid fa-phone text-emerald-400 text-xs"></i> Chiama</a>` : ''}
+                        </div>
+                    ` : `
+                        <div class="bg-amber-500/5 rounded-xl p-3 border border-amber-500/20 flex items-center justify-between mb-3.5">
+                            <span class="text-xs text-amber-300 font-medium flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> In attesa di assegnazione tecnico</span>
+                            <button type="button" onclick="openProsWithCategory('${escapeHtml(t.category)}')" class="px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-semibold transition-all shadow flex items-center gap-1">
+                                <i class="fa-solid fa-user-plus text-[10px]"></i> Assegna
+                            </button>
+                        </div>
+                    `;
+
+                    const scheduleBox = (t.scheduledDate && t.scheduledSlot) ? `
+                        <div class="bg-sky-500/10 border border-sky-500/30 rounded-xl p-3 mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </span>
+                                <div>
+                                    <span class="text-xs font-bold text-white block">Appuntamento Confermato</span>
+                                    <span class="text-[11px] text-sky-300 font-medium">📅 ${t.scheduledDate} &bull; Fascia: ${t.scheduledSlot}</span>
+                                </div>
+                            </div>
+                            ${t.professionalId ? `<button type="button" onclick="openBookingModal('${t.professionalId}', '${escapeHtml(t.professionalName || 'Professionista')}', '${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 rounded-lg text-[11px] font-semibold transition-all border border-slate-700 flex items-center gap-1"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Modifica</button>` : ''}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-2xl p-5 shadow-lg flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="flex items-start justify-between gap-3 mb-3 border-b border-slate-800 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-sm border border-slate-700/60">
+                                            <i class="${iconClass}"></i>
+                                        </span>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-white text-sm">${escapeHtml(t.category)}</span>
+                                                <span class="text-[10px] font-mono text-orange-400 font-semibold">#${shortId}</span>
+                                            </div>
+                                            <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i> Richiesto il ${dateStr}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col items-end gap-1">
+                                        ${urgBadge}
+                                        ${statusBadge}
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80 mb-3">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-orange-400 block mb-1">Diagnosi preliminare qualificata AI:</span>
+                                    <p class="text-xs text-slate-200 line-clamp-3 leading-relaxed" title="${escapeHtml(t.diagnosis)}">${escapeHtml(t.diagnosis || 'Nessuna diagnosi disponibile.')}</p>
+                                </div>
+                                
+                                ${t.suggestedParts ? `
+                                    <div class="text-[11px] text-amber-300/90 font-mono mb-2 flex items-center gap-1.5 bg-amber-500/5 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
+                                        <i class="fa-solid fa-wrench text-amber-400"></i>
+                                        <span class="truncate" title="${escapeHtml(t.suggestedParts)}">Ricambi previsti: ${escapeHtml(t.suggestedParts)}</span>
+                                    </div>
+                                ` : ''}
+                                
+                                ${scheduleBox}
+                                ${proBox}
+                            </div>
+                            
+                            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                                ${currentAccountType === 'homeowner' ? `
+                                    <button type="button" onclick="openRatingModal('${escapeHtml(t.professionalId || '')}', '${escapeHtml(t.professionalName || 'Professionista')}', '${escapeHtml(t.id || '')}')" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95">
+                                        <i class="fa-solid fa-circle-check"></i> Segna Completato &amp; Valuta
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="openProsWithCategory('${escapeHtml(t.category)}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-user-gear text-xs"></i> Gestisci
+                                </button>
                             </div>
                         </div>
                     `;
-                });
+                }).join('');
             }
         }
-    } catch (e) { console.error("Error loading history", e); }
+        
+        // 4. Render Sezione 2: Ticket Vecchi & Storico
+        const oldContainer = document.getElementById('prof-old-tickets-list');
+        if (oldContainer) {
+            if (oldTickets.length === 0) {
+                oldContainer.innerHTML = `
+                    <div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-xl border border-emerald-500/20">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-white">Nessun ticket storico archiviato</h4>
+                        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Qui troverai l'elenco degli interventi conclusi, le ricevute tecniche e i punteggi assegnati nel Dynamic Reputation System.</p>
+                    </div>
+                `;
+            } else {
+                oldContainer.innerHTML = oldTickets.map(t => {
+                    const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
+                    const iconClass = getServiceCategoryIcon(t.category);
+                    const shortId = t.id ? t.id.slice(0, 8) : 'OLD';
+                    
+                    const hasRating = t.reliabilityScore || t.rating;
+                    const ratingBlock = hasRating ? `
+                        <div class="bg-gradient-to-r from-orange-950/30 via-slate-900 to-purple-950/20 border border-orange-500/30 rounded-xl p-3 mb-3">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-award"></i> Valutazione Intervento &amp; App
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 text-xs font-mono font-bold">${(t.reliabilityScore || t.rating).toFixed(1)} ★</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 text-xs font-mono bg-slate-950/70 p-2 rounded-lg border border-slate-800">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block font-sans">Qualità</span>
+                                    <strong class="text-orange-300">${t.qualityRating || 5}/5 ★</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block font-sans">Puntualità</span>
+                                    <strong class="text-orange-300">${t.punctualityRating || 5}/5 ★</strong>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-purple-300 block font-sans">Servizio App</span>
+                                    <strong class="text-purple-300">${t.appServiceRating || 5}/5 ★</strong>
+                                </div>
+                            </div>
+                            ${t.description ? `<p class="text-xs text-slate-300 italic mt-2 pt-2 border-t border-slate-800">"${escapeHtml(t.description)}"</p>` : ''}
+                        </div>
+                    ` : `
+                        <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800 flex items-center justify-between mb-3">
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-star text-amber-400 mr-1"></i> Intervento completato</span>
+                            ${currentAccountType === 'homeowner' ? `
+                                <button type="button" onclick="openRatingModal('${escapeHtml(t.professionalId || '')}', '${escapeHtml(t.professionalName || 'Professionista')}', '${escapeHtml(t.id || '')}')" class="px-3 py-1 bg-orange-600/80 hover:bg-orange-600 text-white rounded-lg text-xs font-semibold transition-all flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-amber-300 text-xs"></i> Valuta Intervento &amp; App
+                                </button>
+                            ` : `
+                                <span class="text-xs text-slate-500 italic">In attesa recensione cliente</span>
+                            `}
+                        </div>
+                    `;
+
+                    return `
+                        <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-2xl p-5 shadow-lg flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="flex items-start justify-between gap-3 mb-3 border-b border-slate-800 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-sm border border-slate-700/60">
+                                            <i class="${iconClass}"></i>
+                                        </span>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-white text-sm">${escapeHtml(t.category)}</span>
+                                                <span class="text-[10px] font-mono text-slate-500">#${shortId}</span>
+                                            </div>
+                                            <span class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar-check mr-1"></i> Completato il ${dateStr}</span>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1">
+                                        <i class="fa-solid fa-circle-check"></i> Risolto
+                                    </span>
+                                </div>
+                                
+                                <p class="text-xs text-slate-300 mb-3 leading-relaxed">${escapeHtml(t.diagnosis || t.description || 'Intervento tecnico andato a buon fine.')}</p>
+                                
+                                <div class="text-xs text-slate-400 mb-3 flex items-center gap-2">
+                                    <i class="fa-solid fa-user-check text-emerald-400"></i>
+                                    <span>Eseguito da: <strong class="text-white">${escapeHtml(t.professionalName || 'Professionista Affiliato')}</strong></span>
+                                </div>
+                                
+                                ${ratingBlock}
+                            </div>
+                            
+                            <div class="pt-3 border-t border-slate-800">
+                                <button type="button" onclick="startTicketWithPro('${escapeHtml(t.professionalId || '')}', '${escapeHtml(t.category || '')}', '${escapeHtml(t.professionalName || '')}')" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-orange-400 hover:text-orange-300 border border-slate-700 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-redo text-xs"></i> Richiedi Nuovo Intervento con questo Tecnico
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        // 5. Render Sezione 3: Professionisti Recenti
+        const prosContainer = document.getElementById('prof-recent-pros-list');
+        if (prosContainer) {
+            if (recentPros.length === 0) {
+                prosContainer.innerHTML = `
+                    <div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto mb-3 text-xl border border-sky-500/20">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-white">Nessun professionista recente registrato</h4>
+                        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Non appena un tecnico accetterà o completerà un intervento per te, apparirà in questa sezione per contattarlo rapidamente.</p>
+                    </div>
+                `;
+            } else {
+                prosContainer.innerHTML = recentPros.map(p => {
+                    const iconClass = getServiceCategoryIcon(p.serviceType);
+                    const lastText = p.lastInteraction ? `Ultimo lavoro: ${new Date(p.lastInteraction).toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' })}` : `Consigliato nell'Area Pilota`;
+                    
+                    return `
+                        <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-2xl p-5 shadow-lg flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-3.5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-700 border border-slate-700 flex items-center justify-center text-lg shadow">
+                                            <i class="${iconClass}"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-sm font-bold text-white leading-tight line-clamp-1">${escapeHtml(p.companyName)}</h4>
+                                            <span class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider block mt-0.5">${escapeHtml(p.serviceType)}</span>
+                                        </div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center gap-1 flex-shrink-0">
+                                        <i class="fa-solid fa-star text-amber-400 text-[10px]"></i> ${(p.reliabilityScore || 5.0).toFixed(2)}
+                                    </span>
+                                </div>
+                                
+                                <div class="space-y-1.5 text-xs text-slate-300 mb-4 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-location-dot text-slate-500 w-3.5 text-center"></i>
+                                        <span class="truncate">${escapeHtml(p.address || p.zone || 'Milano Centro')}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-phone text-slate-500 w-3.5 text-center"></i>
+                                        <a href="tel:${escapeHtml(p.phoneNumber)}" class="text-orange-400 font-mono hover:underline truncate">${escapeHtml(p.phoneNumber || 'N/D')}</a>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                                        <i class="fa-solid fa-calendar-check text-emerald-400 w-3.5 text-center"></i>
+                                        <span class="truncate">${lastText}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                                <button type="button" onclick="startTicketWithPro('${escapeHtml(p.id)}', '${escapeHtml(p.serviceType)}', '${escapeHtml(p.companyName)}')" class="flex-1 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                                    <i class="fa-solid fa-plus-circle text-xs"></i> Nuovo Ticket
+                                </button>
+                                ${currentAccountType === 'homeowner' ? `
+                                    <button type="button" onclick="openRatingModal('${escapeHtml(p.id)}', '${escapeHtml(p.companyName)}')" class="px-3 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1 active:scale-95" title="Valuta intervento e servizio app">
+                                        <i class="fa-solid fa-star text-amber-400 text-xs"></i> Valuta
+                                    </button>
+                                ` : ''}
+                                ${p.phoneNumber ? `
+                                    <a href="tel:${escapeHtml(p.phoneNumber)}" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-colors flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-phone text-emerald-400 text-xs"></i>
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+    } catch (err) {
+        console.error("Errore caricamento pagina profilo:", err);
+    }
 }
+window.loadUserProfilePage = loadUserProfilePage;
+const loadHoDashboardData = loadUserProfilePage;
 
 window.quickFillTicketIssue = function(text) {
     if (chatInput) {
@@ -1671,3 +2393,1300 @@ const modalNewTicketBtn = document.getElementById('modal-new-ticket-btn');
 
 if (newTicketBtn) newTicketBtn.addEventListener('click', startNewTicketFlow);
 if (modalNewTicketBtn) modalNewTicketBtn.addEventListener('click', startNewTicketFlow);
+
+// ==========================================
+// GESTIONE AGENDA, ORARI & PRENOTAZIONI
+// ==========================================
+
+let currentAgendaDate = new Date().toISOString().split('T')[0];
+let selectedBookingSlot = null;
+let selectedSchedSlot = null;
+
+function formatDateForInput(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function formatDateDisplay(dateStr) {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    return dateStr;
+}
+
+async function loadProAgenda(targetDate) {
+    if (!currentUser) return;
+    const agendaContainer = document.getElementById('pro-agenda-slots-container');
+    const dateInput = document.getElementById('pro-agenda-date');
+    if (!agendaContainer) return;
+
+    if (targetDate) {
+        currentAgendaDate = targetDate;
+    } else if (dateInput && dateInput.value) {
+        currentAgendaDate = dateInput.value;
+    } else {
+        currentAgendaDate = formatDateForInput(new Date());
+    }
+
+    if (dateInput) dateInput.value = currentAgendaDate;
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/schedule?date=${currentAgendaDate}`);
+        if (!res.ok) throw new Error("Errore recupero agenda");
+        const data = await res.json();
+
+        const dayNameEl = document.getElementById('agenda-day-name');
+        if (dayNameEl) {
+            dayNameEl.textContent = `${data.dayName || ''} ${formatDateDisplay(currentAgendaDate)}`;
+        }
+
+        const workBadge = document.getElementById('agenda-working-day-badge');
+        if (workBadge) {
+            if (data.isWorkingDay) {
+                workBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                workBadge.textContent = "Lavorativo";
+            } else {
+                workBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30";
+                workBadge.textContent = "Giorno di Riposo";
+            }
+        }
+
+        const st = data.stats || {};
+        const totEl = document.getElementById('agenda-total-slots');
+        const freeEl = document.getElementById('agenda-free-slots');
+        const bookedEl = document.getElementById('agenda-booked-slots');
+        const busyEl = document.getElementById('agenda-busy-slots');
+
+        if (totEl) totEl.textContent = st.total || 0;
+        if (freeEl) freeEl.textContent = st.available || 0;
+        if (bookedEl) bookedEl.textContent = st.booked || 0;
+        if (busyEl) busyEl.textContent = st.busy || 0;
+
+        agendaContainer.innerHTML = '';
+        const slots = data.slots || [];
+
+        if (slots.length === 0) {
+            agendaContainer.innerHTML = `
+                <div class="col-span-full bg-slate-950/60 p-6 rounded-xl border border-slate-800 text-center text-slate-500 text-xs">
+                    Nessuna fascia oraria configurata per questo giorno.
+                </div>
+            `;
+            return;
+        }
+
+        slots.forEach(s => {
+            const card = document.createElement('div');
+            if (s.status === 'available') {
+                card.className = "bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4 flex flex-col justify-between transition-all hover:border-emerald-500/60 shadow";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+                                <span class="text-sm font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Libero</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Fascia disponibile per nuove prenotazioni o interventi urgenti.</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                        <button type="button" onclick="toggleProSlot('${escapeHtml(s.slot)}', '${currentAgendaDate}', 'busy')" class="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Blocca Slot
+                        </button>
+                        <button type="button" onclick="openScheduleTicketModalFromSlot('${currentAgendaDate}', '${escapeHtml(s.slot)}')" class="flex-1 py-1.5 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 hover:text-orange-300 rounded-lg text-xs font-semibold border border-orange-500/30 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-calendar-plus text-[10px]"></i> Pianifica Ticket
+                        </button>
+                    </div>
+                `;
+            } else if (s.status === 'busy') {
+                card.className = "bg-slate-950/80 border border-amber-500/30 rounded-xl p-4 flex flex-col justify-between transition-all hover:border-amber-500/60 shadow";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></span>
+                                <span class="text-sm font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Occupato / Pausa</span>
+                        </div>
+                        <p class="text-xs text-amber-200/90 font-mono mb-3 bg-amber-950/20 p-2 rounded-lg border border-amber-500/20">
+                            <i class="fa-solid fa-info-circle mr-1 text-amber-400"></i> ${escapeHtml(s.notes || 'Impegnato / Bloccato')}
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex justify-end">
+                        <button type="button" onclick="toggleProSlot('${escapeHtml(s.slot)}', '${currentAgendaDate}', 'available')" class="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock-open text-[10px]"></i> Rendi Libero / Sblocca
+                        </button>
+                    </div>
+                `;
+            } else if (s.status === 'booked') {
+                card.className = "bg-slate-950/80 border border-sky-500/30 rounded-xl p-4 flex flex-col justify-between transition-all hover:border-sky-500/60 shadow";
+                const clientPhoneHtml = s.clientPhone ? `<p class="text-slate-400 font-mono text-[11px]"><i class="fa-solid fa-phone text-slate-500 mr-1.5"></i> ${escapeHtml(s.clientPhone)}</p>` : '';
+                const clientAddrHtml = s.clientAddress ? `<p class="text-slate-400 text-[11px] truncate"><i class="fa-solid fa-location-dot text-slate-500 mr-1.5"></i> ${escapeHtml(s.clientAddress)}</p>` : '';
+                const diagText = s.diagnosis || s.notes || 'Intervento programmato';
+                const catBadge = s.category ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-orange-600/20 text-orange-400 border border-orange-500/30 mr-1.5">${escapeHtml(s.category)}</span>` : '';
+                const shortTid = s.ticketId ? s.ticketId.slice(0, 8) : 'TICK';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]"></span>
+                                <span class="text-sm font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30">Prenotato</span>
+                        </div>
+                        <div class="space-y-1 text-xs text-slate-300 mb-3 bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                            <p class="font-semibold text-white text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-user text-orange-400"></i> ${escapeHtml(s.clientName || 'Cliente')}
+                            </p>
+                            ${clientPhoneHtml}
+                            ${clientAddrHtml}
+                            <p class="text-[11px] text-slate-300 font-sans mt-1 line-clamp-2">
+                                ${catBadge}${escapeHtml(diagText)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-mono text-slate-500">Ticket #${shortTid}</span>
+                        ${s.ticketId ? `
+                            <button type="button" onclick="openScheduleTicketModal('${s.ticketId}', '${escapeHtml(s.clientName || 'Cliente')}', '${escapeHtml(diagText)}', '${currentAgendaDate}', '${escapeHtml(s.slot)}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg text-[11px] font-semibold transition-all border border-slate-700 flex items-center gap-1 shadow">
+                                <i class="fa-solid fa-calendar-days text-[10px]"></i> Riprogramma
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            agendaContainer.appendChild(card);
+        });
+    } catch (err) {
+        console.error("Errore caricamento agenda pro:", err);
+    }
+}
+window.loadProAgenda = loadProAgenda;
+
+window.toggleProSlot = async function(slot, date, newStatus) {
+    let notes = '';
+    if (newStatus === 'busy') {
+        const inputNotes = prompt(`Motivo del blocco orario (${slot}):\n(Es: Pausa pranzo, Manutenzione attrezzatura, Impegno personale)`, "Pausa / Non disponibile");
+        if (inputNotes === null) return;
+        notes = inputNotes.trim() || "Pausa / Non disponibile";
+    }
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/schedule/toggle-slot`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                date: date,
+                timeSlot: slot,
+                status: newStatus,
+                notes: notes
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Errore aggiornamento slot");
+        await loadProAgenda(date);
+    } catch (err) {
+        alert("Errore gestione slot: " + err.message);
+    }
+};
+
+const proAgendaDateInput = document.getElementById('pro-agenda-date');
+const agendaPrevDayBtn = document.getElementById('agenda-prev-day-btn');
+const agendaNextDayBtn = document.getElementById('agenda-next-day-btn');
+const agendaTodayBtn = document.getElementById('agenda-today-btn');
+const refreshAgendaBtn = document.getElementById('refresh-agenda-btn');
+
+if (proAgendaDateInput) {
+    proAgendaDateInput.addEventListener('change', () => {
+        loadProAgenda(proAgendaDateInput.value);
+    });
+}
+
+if (agendaPrevDayBtn) {
+    agendaPrevDayBtn.addEventListener('click', () => {
+        const cur = new Date(currentAgendaDate || new Date());
+        cur.setDate(cur.getDate() - 1);
+        const nextD = formatDateForInput(cur);
+        loadProAgenda(nextD);
+    });
+}
+
+if (agendaNextDayBtn) {
+    agendaNextDayBtn.addEventListener('click', () => {
+        const cur = new Date(currentAgendaDate || new Date());
+        cur.setDate(cur.getDate() + 1);
+        const nextD = formatDateForInput(cur);
+        loadProAgenda(nextD);
+    });
+}
+
+if (agendaTodayBtn) {
+    agendaTodayBtn.addEventListener('click', () => {
+        loadProAgenda(formatDateForInput(new Date()));
+    });
+}
+
+if (refreshAgendaBtn) {
+    refreshAgendaBtn.addEventListener('click', () => {
+        loadProAgenda(currentAgendaDate);
+    });
+}
+
+// Modal Configurazione Orari
+const proWorkingHoursModal = document.getElementById('pro-working-hours-modal');
+const openWorkingHoursBtn = document.getElementById('open-working-hours-btn');
+const closeWorkingHoursBtn = document.getElementById('close-working-hours-btn');
+const cancelWorkingHoursBtn = document.getElementById('cancel-working-hours-btn');
+const saveWorkingHoursBtn = document.getElementById('save-working-hours-btn');
+
+async function openWorkingHoursModal() {
+    if (!currentUser) return;
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/working-hours`);
+        if (res.ok) {
+            const data = await res.json();
+            const days = data.days || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            document.querySelectorAll('#working-days-checkboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = days.includes(cb.value);
+            });
+            const startSel = document.getElementById('wh-start-hour');
+            const endSel = document.getElementById('wh-end-hour');
+            const durSel = document.getElementById('wh-slot-duration');
+            if (startSel && data.startHour) startSel.value = data.startHour;
+            if (endSel && data.endHour) endSel.value = data.endHour;
+            if (durSel && data.slotDuration) durSel.value = String(data.slotDuration);
+        }
+    } catch (e) { console.warn("Errore orari:", e); }
+    if (proWorkingHoursModal) proWorkingHoursModal.classList.remove('hidden');
+}
+window.openWorkingHoursModal = openWorkingHoursModal;
+
+if (openWorkingHoursBtn) openWorkingHoursBtn.addEventListener('click', openWorkingHoursModal);
+if (closeWorkingHoursBtn) closeWorkingHoursBtn.addEventListener('click', () => proWorkingHoursModal.classList.add('hidden'));
+if (cancelWorkingHoursBtn) cancelWorkingHoursBtn.addEventListener('click', () => proWorkingHoursModal.classList.add('hidden'));
+
+if (saveWorkingHoursBtn) {
+    saveWorkingHoursBtn.addEventListener('click', async () => {
+        if (!currentUser) return;
+        const checkedDays = Array.from(document.querySelectorAll('#working-days-checkboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+        const startHour = document.getElementById('wh-start-hour').value;
+        const endHour = document.getElementById('wh-end-hour').value;
+        const duration = parseInt(document.getElementById('wh-slot-duration').value || '2');
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/working-hours`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    days: checkedDays,
+                    startHour: startHour,
+                    endHour: endHour,
+                    slotDuration: duration
+                })
+            });
+            if (res.ok) {
+                proWorkingHoursModal.classList.add('hidden');
+                await loadProAgenda(currentAgendaDate);
+            } else {
+                const errData = await res.json();
+                alert("Errore salvataggio orari: " + (errData.error || 'Impossibile salvare'));
+            }
+        } catch (err) {
+            alert("Errore salvataggio orari: " + err.message);
+        }
+    });
+}
+
+// Modal Prenotazione Diretta Homeowner
+const directBookingModal = document.getElementById('direct-booking-modal');
+const closeBookingModalBtn = document.getElementById('close-booking-modal-btn');
+const cancelBookingBtn = document.getElementById('cancel-booking-btn');
+const confirmBookingBtn = document.getElementById('confirm-booking-btn');
+const bookingDateInput = document.getElementById('booking-date-input');
+
+window.openBookingModal = function(profId, profName, serviceType) {
+    selectedBookingSlot = null;
+    document.getElementById('booking-target-pro-id').value = profId;
+    document.getElementById('booking-pro-name').textContent = `${profName} (${serviceType || 'Tecnico Specializzato'})`;
+    
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const defaultDate = formatDateForInput(tomorrow);
+    if (bookingDateInput) {
+        bookingDateInput.value = defaultDate;
+    }
+    document.getElementById('booking-problem-desc').value = '';
+    document.getElementById('booking-notes').value = '';
+
+    if (directBookingModal) directBookingModal.classList.remove('hidden');
+    loadBookingSlots(profId, defaultDate);
+};
+
+if (bookingDateInput) {
+    bookingDateInput.addEventListener('change', () => {
+        const pId = document.getElementById('booking-target-pro-id').value;
+        if (pId && bookingDateInput.value) {
+            loadBookingSlots(pId, bookingDateInput.value);
+        }
+    });
+}
+
+async function loadBookingSlots(profId, dateStr) {
+    const grid = document.getElementById('booking-slots-grid');
+    const noSlotsMsg = document.getElementById('booking-no-slots-msg');
+    const loadingEl = document.getElementById('booking-slots-loading');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    selectedBookingSlot = null;
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (noSlotsMsg) noSlotsMsg.classList.add('hidden');
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${profId}/schedule?date=${dateStr}`);
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (!res.ok) throw new Error("Errore disponibilità");
+        const data = await res.json();
+        const slots = data.slots || [];
+
+        if (slots.length === 0) {
+            if (noSlotsMsg) noSlotsMsg.classList.remove('hidden');
+            return;
+        }
+
+        slots.forEach(s => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            if (s.status === 'available') {
+                btn.className = "p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:border-orange-500 hover:bg-slate-700 text-white font-mono text-xs font-semibold flex items-center justify-between transition-all cursor-pointer";
+                btn.innerHTML = `<span>${escapeHtml(s.slot)}</span> <span class="text-[10px] text-emerald-400 font-bold">Libero</span>`;
+                btn.onclick = () => {
+                    selectedBookingSlot = s.slot;
+                    grid.querySelectorAll('button').forEach(b => {
+                        if (!b.disabled) {
+                            b.className = "p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:border-orange-500 hover:bg-slate-700 text-white font-mono text-xs font-semibold flex items-center justify-between transition-all cursor-pointer";
+                        }
+                    });
+                    btn.className = "p-2.5 rounded-xl border-2 border-orange-500 bg-orange-600/20 text-white font-mono text-xs font-bold flex items-center justify-between shadow transition-all ring-2 ring-orange-500/30";
+                };
+            } else {
+                btn.disabled = true;
+                btn.className = "p-2.5 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-500 font-mono text-xs font-medium flex items-center justify-between opacity-60 cursor-not-allowed";
+                btn.innerHTML = `<span>${escapeHtml(s.slot)}</span> <span class="text-[10px] text-slate-500">Occupato</span>`;
+            }
+            grid.appendChild(btn);
+        });
+    } catch (err) {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (noSlotsMsg) noSlotsMsg.classList.remove('hidden');
+        console.error("Errore caricamento slot per prenotazione:", err);
+    }
+}
+
+if (closeBookingModalBtn) closeBookingModalBtn.addEventListener('click', () => directBookingModal.classList.add('hidden'));
+if (cancelBookingBtn) cancelBookingBtn.addEventListener('click', () => directBookingModal.classList.add('hidden'));
+
+if (confirmBookingBtn) {
+    confirmBookingBtn.addEventListener('click', async () => {
+        const profId = document.getElementById('booking-target-pro-id').value;
+        const dateStr = bookingDateInput.value;
+        const desc = document.getElementById('booking-problem-desc').value.trim();
+        const urgency = document.getElementById('booking-urgency').value;
+        const notes = document.getElementById('booking-notes').value.trim();
+
+        if (!profId || !dateStr) {
+            alert("Seleziona la data dell'appuntamento");
+            return;
+        }
+        if (!selectedBookingSlot) {
+            alert("Seleziona uno degli orari liberi disponibili");
+            return;
+        }
+        if (!desc) {
+            alert("Descrivi brevemente il guasto o l'intervento richiesto");
+            return;
+        }
+
+        try {
+            confirmBookingBtn.disabled = true;
+            confirmBookingBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Conferma in corso...';
+
+            const res = await fetch(`${BACKEND_URL}/api/bookings/direct`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentUser,
+                    professionalId: profId,
+                    date: dateStr,
+                    timeSlot: selectedBookingSlot,
+                    diagnosis: desc,
+                    urgency: urgency,
+                    notes: notes
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Errore durante la prenotazione");
+
+            alert(`✅ Prenotazione confermata con successo!\nData: ${data.scheduledDate}\nFascia Oraria: ${data.scheduledSlot}\nIl professionista ha ricevuto il tuo ordine di lavoro.`);
+            if (directBookingModal) directBookingModal.classList.add('hidden');
+
+            if (typeof loadUserTickets === 'function') loadUserTickets();
+            if (typeof loadUserProfilePage === 'function') loadUserProfilePage();
+        } catch (err) {
+            alert("Errore prenotazione: " + err.message);
+        } finally {
+            confirmBookingBtn.disabled = false;
+            confirmBookingBtn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Conferma Prenotazione';
+        }
+    });
+}
+
+// Modal Pianificazione / Riprogrammazione Ticket
+const scheduleTicketModal = document.getElementById('schedule-ticket-modal');
+const closeScheduleTicketBtn = document.getElementById('close-schedule-ticket-btn');
+const schedModalCancelBtn = document.getElementById('sched-modal-cancel-btn');
+const schedModalConfirmBtn = document.getElementById('sched-modal-confirm-btn');
+const schedModalDeleteBtn = document.getElementById('sched-modal-delete-btn');
+const schedModalDateInput = document.getElementById('sched-modal-date');
+
+window.openScheduleTicketModal = function(ticketId, clientName, diagnosis, scheduledDate, scheduledSlot) {
+    selectedSchedSlot = scheduledSlot || null;
+    document.getElementById('sched-modal-target-ticket-id').value = ticketId;
+    document.getElementById('sched-modal-ticket-id').textContent = `Ticket #${ticketId ? ticketId.slice(0, 8) : 'NEW'}`;
+    document.getElementById('sched-modal-client-name').textContent = clientName || 'Cliente';
+    document.getElementById('sched-modal-diagnosis').textContent = diagnosis || 'Intervento a domicilio';
+    document.getElementById('sched-modal-notes').value = '';
+
+    const targetDate = scheduledDate || currentAgendaDate || formatDateForInput(new Date());
+    if (schedModalDateInput) schedModalDateInput.value = targetDate;
+
+    if (scheduleTicketModal) scheduleTicketModal.classList.remove('hidden');
+    loadTicketScheduleSlots(targetDate, ticketId, selectedSchedSlot);
+};
+
+window.openScheduleTicketModalFromSlot = async function(dateStr, slot) {
+    try {
+        const res = await fetch(`${BACKEND_URL}/dashboard/${currentUser}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const tickets = (data.tickets || []).filter(t => t.status === 'pending' || t.status === 'in_progress');
+        if (tickets.length === 0) {
+            alert("Non ci sono ordini di lavoro aperti da associare a questo slot. Puoi bloccare lo slot o attendere nuove richieste.");
+            return;
+        }
+        const firstT = tickets[0];
+        openScheduleTicketModal(firstT.id, firstT.clientName, firstT.diagnosis, dateStr, slot);
+    } catch (e) { console.error(e); }
+};
+
+if (schedModalDateInput) {
+    schedModalDateInput.addEventListener('change', () => {
+        const tId = document.getElementById('sched-modal-target-ticket-id').value;
+        loadTicketScheduleSlots(schedModalDateInput.value, tId, selectedSchedSlot);
+    });
+}
+
+async function loadTicketScheduleSlots(dateStr, ticketId, currentSlot) {
+    const grid = document.getElementById('sched-modal-slots-grid');
+    if (!grid) return;
+    grid.innerHTML = '<span class="text-xs text-slate-400 col-span-2 py-2">Caricamento orari...</span>';
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/schedule?date=${dateStr}`);
+        if (!res.ok) throw new Error("Errore recupero orari");
+        const data = await res.json();
+        grid.innerHTML = '';
+        const slots = data.slots || [];
+
+        slots.forEach(s => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isCurrent = (s.slot === currentSlot);
+            const isAvail = (s.status === 'available') || isCurrent || (s.ticketId === ticketId);
+
+            if (isAvail) {
+                const isSelected = (selectedSchedSlot === s.slot);
+                btn.className = isSelected ? 
+                    "p-2.5 rounded-xl border-2 border-orange-500 bg-orange-600/20 text-white font-mono text-xs font-bold flex items-center justify-between shadow ring-2 ring-orange-500/30 cursor-pointer" :
+                    "p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:border-orange-500 hover:bg-slate-700 text-white font-mono text-xs font-semibold flex items-center justify-between transition-all cursor-pointer";
+                btn.innerHTML = `<span>${escapeHtml(s.slot)}</span> <span class="text-[10px] text-emerald-400 font-bold">${isCurrent ? 'Attuale' : 'Libero'}</span>`;
+                btn.onclick = () => {
+                    selectedSchedSlot = s.slot;
+                    grid.querySelectorAll('button').forEach(b => {
+                        if (!b.disabled) {
+                            b.className = "p-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:border-orange-500 hover:bg-slate-700 text-white font-mono text-xs font-semibold flex items-center justify-between transition-all cursor-pointer";
+                        }
+                    });
+                    btn.className = "p-2.5 rounded-xl border-2 border-orange-500 bg-orange-600/20 text-white font-mono text-xs font-bold flex items-center justify-between shadow ring-2 ring-orange-500/30";
+                };
+            } else {
+                btn.disabled = true;
+                btn.className = "p-2.5 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-500 font-mono text-xs font-medium flex items-center justify-between opacity-50 cursor-not-allowed";
+                btn.innerHTML = `<span>${escapeHtml(s.slot)}</span> <span class="text-[10px] text-slate-500">Occupato</span>`;
+            }
+            grid.appendChild(btn);
+        });
+    } catch (err) {
+        grid.innerHTML = '<span class="text-xs text-red-400 col-span-2">Errore caricamento orari</span>';
+    }
+}
+
+if (closeScheduleTicketBtn) closeScheduleTicketBtn.addEventListener('click', () => scheduleTicketModal.classList.add('hidden'));
+if (schedModalCancelBtn) schedModalCancelBtn.addEventListener('click', () => scheduleTicketModal.classList.add('hidden'));
+
+if (schedModalConfirmBtn) {
+    schedModalConfirmBtn.addEventListener('click', async () => {
+        const ticketId = document.getElementById('sched-modal-target-ticket-id').value;
+        const dateStr = schedModalDateInput.value;
+        const notes = document.getElementById('sched-modal-notes').value.trim();
+
+        if (!ticketId || !dateStr || !selectedSchedSlot) {
+            alert("Seleziona una data e una fascia oraria disponibile per confermare l'appuntamento");
+            return;
+        }
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/schedule`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date: dateStr,
+                    timeSlot: selectedSchedSlot,
+                    professionalId: currentUser,
+                    notes: notes
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Errore salvataggio orario");
+
+            if (scheduleTicketModal) scheduleTicketModal.classList.add('hidden');
+            await loadProDashboard();
+            await loadProAgenda(dateStr);
+        } catch (err) {
+            alert("Errore programmazione orario: " + err.message);
+        }
+    });
+}
+
+if (schedModalDeleteBtn) {
+    schedModalDeleteBtn.addEventListener('click', async () => {
+        const ticketId = document.getElementById('sched-modal-target-ticket-id').value;
+        if (!ticketId) return;
+        const ok = confirm("Vuoi rimuovere l'orario programmato da questo ticket?");
+        if (!ok) return;
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/schedule`, {
+                method: 'DELETE'
+            });
+            if (res.ok) {
+                if (scheduleTicketModal) scheduleTicketModal.classList.add('hidden');
+                await loadProDashboard();
+                await loadProAgenda(currentAgendaDate);
+                if (typeof loadPageCalendarSlots === 'function') loadPageCalendarSlots(currentCalendarDate);
+                if (typeof loadPageAppointmentsList === 'function') loadPageAppointmentsList();
+            } else {
+                alert("Errore rimozione orario");
+            }
+        } catch (err) {
+            alert("Errore: " + err.message);
+        }
+    });
+}
+
+// =========================================================================
+// SEZIONE SEPARATA DEDICATA: GESTIONE ORARI LAVORATIVI & APPUNTAMENTI
+// =========================================================================
+
+const proSchedulePage = document.getElementById('pro-schedule-page');
+const openProSchedulePageBtn = document.getElementById('open-pro-schedule-page-btn');
+const bannerOpenSchedulePageBtn = document.getElementById('banner-open-schedule-page-btn');
+const closeProSchedulePageBtn = document.getElementById('close-pro-schedule-page-btn');
+const refreshProSchedulePageBtn = document.getElementById('refresh-pro-schedule-page-btn');
+
+const tabPageHoursBtn = document.getElementById('tab-page-hours-btn');
+const tabPageCalendarBtn = document.getElementById('tab-page-calendar-btn');
+const tabPageAppointmentsBtn = document.getElementById('tab-page-appointments-btn');
+const panePageHours = document.getElementById('pane-page-hours');
+const panePageCalendar = document.getElementById('pane-page-calendar');
+const panePageAppointments = document.getElementById('pane-page-appointments');
+
+let currentCalendarDate = formatDateForInput(new Date());
+let allProAppointments = [];
+let currentAppointmentsFilter = 'all';
+
+function openProSchedulePage(initialTab = 'hours') {
+    if (!currentUser) return;
+    if (proDashboard) proDashboard.classList.add('hidden');
+    if (proSchedulePage) proSchedulePage.classList.remove('hidden');
+
+    switchSchedulePageTab(initialTab);
+    loadPageWorkingHours();
+    loadPageCalendarSlots(currentCalendarDate);
+    loadPageAppointmentsList();
+}
+
+function closeProSchedulePage() {
+    if (proSchedulePage) proSchedulePage.classList.add('hidden');
+    if (proDashboard) proDashboard.classList.remove('hidden');
+    loadProDashboard();
+}
+
+function switchSchedulePageTab(tabName) {
+    const tabs = [
+        { id: 'hours', btn: tabPageHoursBtn, pane: panePageHours },
+        { id: 'calendar', btn: tabPageCalendarBtn, pane: panePageCalendar },
+        { id: 'appointments', btn: tabPageAppointmentsBtn, pane: panePageAppointments }
+    ];
+
+    tabs.forEach(t => {
+        if (!t.btn || !t.pane) return;
+        if (t.id === tabName) {
+            t.pane.classList.remove('hidden');
+            t.btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-orange-600 text-white shadow-md flex items-center gap-2";
+        } else {
+            t.pane.classList.add('hidden');
+            t.btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2";
+        }
+    });
+}
+
+if (openProSchedulePageBtn) {
+    openProSchedulePageBtn.addEventListener('click', () => openProSchedulePage('hours'));
+}
+if (bannerOpenSchedulePageBtn) {
+    bannerOpenSchedulePageBtn.addEventListener('click', () => openProSchedulePage('hours'));
+}
+if (closeProSchedulePageBtn) {
+    closeProSchedulePageBtn.addEventListener('click', closeProSchedulePage);
+}
+if (refreshProSchedulePageBtn) {
+    refreshProSchedulePageBtn.addEventListener('click', () => {
+        loadPageWorkingHours();
+        loadPageCalendarSlots(currentCalendarDate);
+        loadPageAppointmentsList();
+    });
+}
+
+if (tabPageHoursBtn) tabPageHoursBtn.addEventListener('click', () => switchSchedulePageTab('hours'));
+if (tabPageCalendarBtn) tabPageCalendarBtn.addEventListener('click', () => switchSchedulePageTab('calendar'));
+if (tabPageAppointmentsBtn) tabPageAppointmentsBtn.addEventListener('click', () => switchSchedulePageTab('appointments'));
+
+// --- TAB 1: WORKING HOURS CONFIGURATION & LIVE PREVIEW ---
+
+function setPresetDays(daysList) {
+    document.querySelectorAll('input[name="page-work-day"]').forEach(cb => {
+        cb.checked = daysList.includes(cb.value);
+    });
+    updateWorkingHoursLivePreview();
+}
+
+const presetMonFri = document.getElementById('preset-days-mon-fri');
+if (presetMonFri) presetMonFri.addEventListener('click', () => setPresetDays(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']));
+
+const presetMonSat = document.getElementById('preset-days-mon-sat');
+if (presetMonSat) presetMonSat.addEventListener('click', () => setPresetDays(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']));
+
+const presetAll = document.getElementById('preset-days-all');
+if (presetAll) presetAll.addEventListener('click', () => setPresetDays(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']));
+
+function updateWorkingHoursLivePreview() {
+    const checkedDays = Array.from(document.querySelectorAll('input[name="page-work-day"]:checked')).map(cb => cb.value);
+    const startHourSelect = document.getElementById('page-start-hour-select');
+    const endHourSelect = document.getElementById('page-end-hour-select');
+    const durationRadio = document.querySelector('input[name="page-slot-duration-radio"]:checked');
+
+    const startHour = startHourSelect ? startHourSelect.value : "08:00";
+    const endHour = endHourSelect ? endHourSelect.value : "18:00";
+    const duration = durationRadio ? parseInt(durationRadio.value) : 2;
+
+    const sh = parseInt(startHour.split(':')[0]) || 8;
+    const eh = parseInt(endHour.split(':')[0]) || 18;
+
+    const slotsCountPerDay = Math.max(0, Math.floor((eh - sh) / duration));
+    const totalWeeklyHours = checkedDays.length * Math.max(0, eh - sh);
+
+    const slotsCountEl = document.getElementById('preview-slots-count');
+    if (slotsCountEl) slotsCountEl.textContent = slotsCountPerDay;
+
+    const weeklyHoursEl = document.getElementById('preview-weekly-hours');
+    if (weeklyHoursEl) weeklyHoursEl.textContent = totalWeeklyHours;
+
+    const kpiDays = document.getElementById('page-kpi-working-days');
+    if (kpiDays) {
+        if (checkedDays.length === 7) kpiDays.textContent = "7 su 7 (Tutti i giorni)";
+        else if (checkedDays.length === 5 && !checkedDays.includes('Sat') && !checkedDays.includes('Sun')) kpiDays.textContent = "Lun - Ven (5 gg)";
+        else if (checkedDays.length === 6 && !checkedDays.includes('Sun')) kpiDays.textContent = "Lun - Sab (6 gg)";
+        else kpiDays.textContent = `${checkedDays.length} gg attivi`;
+    }
+    const kpiDailyHours = document.getElementById('page-kpi-daily-hours');
+    if (kpiDailyHours) kpiDailyHours.textContent = `${startHour} - ${endHour}`;
+    const kpiSlotDur = document.getElementById('page-kpi-slot-duration');
+    if (kpiSlotDur) kpiSlotDur.textContent = `Slot da ${duration} ${duration === 1 ? 'ora' : 'ore'}`;
+
+    const previewContainer = document.getElementById('preview-slots-list');
+    if (previewContainer) {
+        previewContainer.innerHTML = '';
+        let curr = sh;
+        let count = 0;
+        while (curr < eh) {
+            const nxt = Math.min(curr + duration, 24);
+            const slotStr = `${String(curr).padStart(2, '0')}:00 - ${String(nxt).padStart(2, '0')}:00`;
+            const chip = document.createElement('div');
+            chip.className = "flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono";
+            chip.innerHTML = `
+                <span class="text-slate-200 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-orange-400 text-[11px]"></i>
+                    ${slotStr}
+                </span>
+                <span class="text-[10px] text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">Prenotabile</span>
+            `;
+            previewContainer.appendChild(chip);
+            curr = nxt;
+            count++;
+        }
+        if (count === 0) {
+            previewContainer.innerHTML = '<span class="text-xs text-amber-400">Nessuna fascia: imposta ora fine &gt; inizio.</span>';
+        }
+    }
+}
+
+document.querySelectorAll('input[name="page-work-day"]').forEach(cb => {
+    cb.addEventListener('change', updateWorkingHoursLivePreview);
+});
+const pageStartHourSelect = document.getElementById('page-start-hour-select');
+if (pageStartHourSelect) pageStartHourSelect.addEventListener('change', updateWorkingHoursLivePreview);
+const pageEndHourSelect = document.getElementById('page-end-hour-select');
+if (pageEndHourSelect) pageEndHourSelect.addEventListener('change', updateWorkingHoursLivePreview);
+document.querySelectorAll('input[name="page-slot-duration-radio"]').forEach(r => {
+    r.addEventListener('change', updateWorkingHoursLivePreview);
+});
+
+async function loadPageWorkingHours() {
+    if (!currentUser) return;
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/working-hours`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const days = data.days || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        document.querySelectorAll('input[name="page-work-day"]').forEach(cb => {
+            cb.checked = days.includes(cb.value);
+        });
+
+        const startSelect = document.getElementById('page-start-hour-select');
+        if (startSelect && data.startHour) startSelect.value = data.startHour;
+
+        const endSelect = document.getElementById('page-end-hour-select');
+        if (endSelect && data.endHour) endSelect.value = data.endHour;
+
+        const durationRadios = document.querySelectorAll('input[name="page-slot-duration-radio"]');
+        durationRadios.forEach(r => {
+            r.checked = (parseInt(r.value) === parseInt(data.slotDuration || 2));
+        });
+
+        updateWorkingHoursLivePreview();
+    } catch (e) {
+        console.error("Error loading working hours:", e);
+    }
+}
+
+const pageSaveHoursBtn = document.getElementById('page-save-hours-btn');
+if (pageSaveHoursBtn) {
+    pageSaveHoursBtn.addEventListener('click', async () => {
+        if (!currentUser) return;
+        const checkedDays = Array.from(document.querySelectorAll('input[name="page-work-day"]:checked')).map(cb => cb.value);
+        const startSelect = document.getElementById('page-start-hour-select');
+        const endSelect = document.getElementById('page-end-hour-select');
+        const durationRadio = document.querySelector('input[name="page-slot-duration-radio"]:checked');
+
+        if (checkedDays.length === 0) {
+            alert("Seleziona almeno un giorno lavorativo attivo.");
+            return;
+        }
+
+        const startHour = startSelect ? startSelect.value : "08:00";
+        const endHour = endSelect ? endSelect.value : "18:00";
+        const slotDuration = durationRadio ? parseInt(durationRadio.value) : 2;
+
+        pageSaveHoursBtn.disabled = true;
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/working-hours`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    days: checkedDays,
+                    startHour: startHour,
+                    endHour: endHour,
+                    slotDuration: slotDuration
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Errore salvataggio orari");
+
+            const feedback = document.getElementById('page-hours-feedback');
+            if (feedback) {
+                feedback.classList.remove('hidden');
+                setTimeout(() => feedback.classList.add('hidden'), 4000);
+            }
+
+            updateWorkingHoursLivePreview();
+            loadPageCalendarSlots(currentCalendarDate);
+            if (typeof loadProAgenda === 'function') loadProAgenda(currentCalendarDate);
+        } catch (err) {
+            alert("Errore salvataggio: " + err.message);
+        } finally {
+            pageSaveHoursBtn.disabled = false;
+        }
+    });
+}
+
+// --- TAB 2: CALENDARIO GIORNALIERO & FASCE ORARIE ---
+
+const pageCalDateInput = document.getElementById('page-cal-date-input');
+const pageCalPrevBtn = document.getElementById('page-cal-prev-btn');
+const pageCalNextBtn = document.getElementById('page-cal-next-btn');
+const pageCalTodayBtn = document.getElementById('page-cal-today-btn');
+const pageCalTomorrowBtn = document.getElementById('page-cal-tomorrow-btn');
+
+if (pageCalDateInput) {
+    pageCalDateInput.addEventListener('change', () => {
+        if (pageCalDateInput.value) {
+            loadPageCalendarSlots(pageCalDateInput.value);
+        }
+    });
+}
+if (pageCalPrevBtn) {
+    pageCalPrevBtn.addEventListener('click', () => {
+        const d = new Date(currentCalendarDate + 'T00:00:00');
+        d.setDate(d.getDate() - 1);
+        loadPageCalendarSlots(formatDateForInput(d));
+    });
+}
+if (pageCalNextBtn) {
+    pageCalNextBtn.addEventListener('click', () => {
+        const d = new Date(currentCalendarDate + 'T00:00:00');
+        d.setDate(d.getDate() + 1);
+        loadPageCalendarSlots(formatDateForInput(d));
+    });
+}
+if (pageCalTodayBtn) {
+    pageCalTodayBtn.addEventListener('click', () => {
+        loadPageCalendarSlots(formatDateForInput(new Date()));
+    });
+}
+if (pageCalTomorrowBtn) {
+    pageCalTomorrowBtn.addEventListener('click', () => {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        loadPageCalendarSlots(formatDateForInput(d));
+    });
+}
+
+async function loadPageCalendarSlots(dateStr) {
+    if (!currentUser) return;
+    if (dateStr) currentCalendarDate = dateStr;
+
+    if (pageCalDateInput) pageCalDateInput.value = currentCalendarDate;
+
+    const slotsContainer = document.getElementById('page-cal-slots-container');
+    if (!slotsContainer) return;
+    slotsContainer.innerHTML = '<div class="col-span-2 py-8 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin text-xl text-orange-500 mr-2"></i>Caricamento fasce orarie...</div>';
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/schedule?date=${currentCalendarDate}`);
+        if (!res.ok) throw new Error("Errore recupero disponibilità");
+        const data = await res.json();
+
+        const dayLabel = document.getElementById('page-cal-day-label');
+        if (dayLabel) {
+            const dObj = new Date(currentCalendarDate + 'T00:00:00');
+            const itDayName = dObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            dayLabel.textContent = itDayName;
+        }
+
+        const badge = document.getElementById('page-cal-working-badge');
+        if (badge) {
+            if (data.isWorkingDay) {
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                badge.textContent = "Giorno Lavorativo";
+            } else {
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30";
+                badge.textContent = "Giorno di Riposo";
+            }
+        }
+
+        const stats = data.stats || {};
+        const totalEl = document.getElementById('page-cal-stat-total');
+        if (totalEl) totalEl.textContent = stats.total ?? 0;
+        const freeEl = document.getElementById('page-cal-stat-free');
+        if (freeEl) freeEl.textContent = stats.available ?? 0;
+        const bookedEl = document.getElementById('page-cal-stat-booked');
+        if (bookedEl) bookedEl.textContent = stats.booked ?? 0;
+        const busyEl = document.getElementById('page-cal-stat-busy');
+        if (busyEl) busyEl.textContent = stats.busy ?? 0;
+
+        const isToday = (currentCalendarDate === formatDateForInput(new Date()));
+        if (isToday) {
+            const todayFreeEl = document.getElementById('page-kpi-today-free');
+            if (todayFreeEl) todayFreeEl.textContent = stats.available ?? 0;
+            const todayStatusEl = document.getElementById('page-kpi-today-status');
+            if (todayStatusEl) todayStatusEl.textContent = `${stats.booked ?? 0} prenotati, ${stats.busy ?? 0} bloccati`;
+        }
+
+        const slots = data.slots || [];
+        if (slots.length === 0) {
+            slotsContainer.innerHTML = `
+                <div class="col-span-2 py-10 text-center bg-slate-950/60 border border-slate-800 rounded-2xl p-6">
+                    <i class="fa-solid fa-calendar-xmark text-4xl text-slate-600 mb-3"></i>
+                    <p class="text-sm font-bold text-slate-300">Nessuna fascia oraria disponibile per questa data</p>
+                    <p class="text-xs text-slate-500 mt-1">Configura gli orari di lavoro nella scheda "Seleziona Orari Lavorativi".</p>
+                </div>
+            `;
+            return;
+        }
+
+        slotsContainer.innerHTML = '';
+        slots.forEach(s => {
+            const card = document.createElement('div');
+            if (s.status === 'available') {
+                card.className = "bg-slate-950 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 shadow-md transition-all flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/20">
+                                <i class="fa-solid fa-clock"></i>
+                            </span>
+                            <span class="text-base font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                            <i class="fa-solid fa-circle text-[8px]"></i> Libero
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-400 mb-4">
+                        Fascia libera per interventi. Puoi bloccarla temporaneamente per un impegno personale o assegnarla a un ticket attivo.
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+                        <button type="button" onclick="toggleSlotFromPage('${escapeHtml(currentCalendarDate)}', '${escapeHtml(s.slot)}', 'busy')" class="flex-1 py-2 px-3 bg-slate-800 hover:bg-amber-600/20 text-slate-300 hover:text-amber-400 rounded-xl text-xs font-semibold border border-slate-700 hover:border-amber-500/30 transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-lock"></i> Blocca per Pausa
+                        </button>
+                        <button type="button" onclick="openScheduleTicketModalFromSlot('${escapeHtml(currentCalendarDate)}', '${escapeHtml(s.slot)}')" class="flex-1 py-2 px-3 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 rounded-xl text-xs font-bold border border-orange-500/30 transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-thumbtack"></i> Assegna Ticket
+                        </button>
+                    </div>
+                `;
+            } else if (s.status === 'busy') {
+                card.className = "bg-amber-950/15 border border-amber-500/30 rounded-2xl p-4 shadow-md flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 border-b border-amber-500/20 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm border border-amber-500/30">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <span class="text-base font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                            <i class="fa-solid fa-circle text-[8px]"></i> Pausa / Bloccato
+                        </span>
+                    </div>
+                    <div class="text-xs text-amber-200/80 mb-4 bg-amber-900/20 p-2.5 rounded-xl border border-amber-500/20">
+                        <i class="fa-solid fa-info-circle mr-1"></i> ${escapeHtml(s.notes || 'Non disponibile')}
+                    </div>
+                    <div class="pt-2 border-t border-amber-500/20">
+                        <button type="button" onclick="toggleSlotFromPage('${escapeHtml(currentCalendarDate)}', '${escapeHtml(s.slot)}', 'available')" class="w-full py-2 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 rounded-xl text-xs font-bold border border-emerald-500/30 transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-lock-open"></i> Sblocca e Rendi Disponibile
+                        </button>
+                    </div>
+                `;
+            } else if (s.status === 'booked') {
+                card.className = "bg-sky-950/20 border border-sky-500/30 rounded-2xl p-4 shadow-md flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-3 border-b border-sky-500/20 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm border border-sky-500/30">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </span>
+                            <span class="text-base font-bold font-mono text-white">${escapeHtml(s.slot)}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1">
+                            <i class="fa-solid fa-circle text-[8px]"></i> Prenotato
+                        </span>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-user text-orange-400"></i> ${escapeHtml(s.clientName || 'Cliente')}
+                            </span>
+                            ${s.clientPhone && s.clientPhone !== 'N/D' ? `<a href="tel:${escapeHtml(s.clientPhone)}" class="text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"><i class="fa-solid fa-phone"></i> ${escapeHtml(s.clientPhone)}</a>` : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-orange-400"></i> ${escapeHtml(s.clientAddress || 'Milano Centro')}
+                        </div>
+                        <div class="text-xs text-slate-300 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                            <strong class="text-white">${escapeHtml(s.category || 'Intervento')}:</strong> ${escapeHtml(s.diagnosis || s.notes || 'Intervento programmato')}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-sky-500/20">
+                        <button type="button" onclick="openScheduleTicketModal('${escapeHtml(s.ticketId)}', '${escapeHtml(currentCalendarDate)}', '${escapeHtml(s.slot)}')" class="flex-1 py-2 px-3 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 rounded-xl text-xs font-bold border border-sky-500/30 transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-arrows-rotate"></i> Riprogramma
+                        </button>
+                        <button type="button" onclick="deleteScheduleFromPage('${escapeHtml(s.ticketId)}')" class="py-2 px-3 bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded-xl text-xs font-semibold border border-red-500/30 transition-all flex items-center justify-center gap-1 active:scale-95" title="Annulla Intervento">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+            }
+            slotsContainer.appendChild(card);
+        });
+    } catch (e) {
+        slotsContainer.innerHTML = '<div class="col-span-2 py-8 text-center text-red-400 text-xs">Errore nel caricamento del calendario</div>';
+    }
+}
+
+async function toggleSlotFromPage(date, slot, targetStatus) {
+    if (!currentUser) return;
+    let notes = "";
+    if (targetStatus === 'busy') {
+        const inputNotes = prompt(`Blocca lo slot ${slot} del ${date} (es. Pausa pranzo, commissioni personali):`, "Pausa / Non disponibile");
+        if (inputNotes === null) return;
+        notes = inputNotes.trim() || "Pausa / Non disponibile";
+    }
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/schedule/toggle-slot`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ date, timeSlot: slot, status: targetStatus, notes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Errore");
+        loadPageCalendarSlots(date);
+        if (typeof loadProAgenda === 'function') loadProAgenda(date);
+    } catch (err) {
+        alert("Errore modifica slot: " + err.message);
+    }
+}
+
+async function deleteScheduleFromPage(ticketId) {
+    if (!ticketId) return;
+    if (!confirm("Sei sicuro di voler annullare la programmazione di questo appuntamento? Lo slot tornerà libero.")) return;
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/schedule`, { method: 'DELETE' });
+        if (res.ok) {
+            loadPageCalendarSlots(currentCalendarDate);
+            loadPageAppointmentsList();
+            loadProDashboard();
+            if (typeof loadProAgenda === 'function') loadProAgenda(currentCalendarDate);
+        } else {
+            alert("Errore annullamento appuntamento");
+        }
+    } catch (err) {
+        alert("Errore: " + err.message);
+    }
+}
+
+// --- TAB 3: TUTTI GLI APPUNTAMENTI IN PROGRAMMA ---
+
+async function loadPageAppointmentsList() {
+    if (!currentUser) return;
+    const container = document.getElementById('page-all-appointments-container');
+    if (!container) return;
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/professionals/${currentUser}/appointments`);
+        if (!res.ok) throw new Error("Errore recupero appuntamenti");
+        const data = await res.json();
+
+        allProAppointments = data.appointments || [];
+
+        const totalAptEl = document.getElementById('page-kpi-total-appointments');
+        if (totalAptEl) totalAptEl.textContent = data.total ?? allProAppointments.length;
+
+        const upcomingEl = document.getElementById('page-kpi-upcoming-count');
+        if (upcomingEl) upcomingEl.textContent = `${data.upcomingCount ?? 0} in arrivo`;
+
+        const badgeCount = document.getElementById('tab-badge-appointments-count');
+        if (badgeCount) badgeCount.textContent = data.upcomingCount ?? allProAppointments.length;
+
+        const navBadge = document.getElementById('pro-nav-appointments-badge');
+        if (navBadge) {
+            const count = data.upcomingCount ?? allProAppointments.length;
+            navBadge.textContent = count;
+            navBadge.classList.toggle('hidden', count === 0);
+        }
+
+        renderAppointmentsList();
+    } catch (e) {
+        container.innerHTML = '<div class="py-8 text-center text-red-400 text-xs">Errore nel caricamento degli appuntamenti</div>';
+    }
+}
+
+function filterAppointmentsList(filterType) {
+    currentAppointmentsFilter = filterType;
+    const btnAll = document.getElementById('apt-filter-all');
+    const btnToday = document.getElementById('apt-filter-today');
+    const btnUpcoming = document.getElementById('apt-filter-upcoming');
+    const btnPast = document.getElementById('apt-filter-past');
+
+    const map = { all: btnAll, today: btnToday, upcoming: btnUpcoming, past: btnPast };
+    Object.keys(map).forEach(k => {
+        const b = map[k];
+        if (!b) return;
+        if (k === filterType) {
+            b.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-orange-600 text-white shadow-sm whitespace-nowrap";
+        } else {
+            b.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap";
+        }
+    });
+    renderAppointmentsList();
+}
+
+const aptFilterAllBtn = document.getElementById('apt-filter-all');
+if (aptFilterAllBtn) aptFilterAllBtn.addEventListener('click', () => filterAppointmentsList('all'));
+const aptFilterTodayBtn = document.getElementById('apt-filter-today');
+if (aptFilterTodayBtn) aptFilterTodayBtn.addEventListener('click', () => filterAppointmentsList('today'));
+const aptFilterUpcomingBtn = document.getElementById('apt-filter-upcoming');
+if (aptFilterUpcomingBtn) aptFilterUpcomingBtn.addEventListener('click', () => filterAppointmentsList('upcoming'));
+const aptFilterPastBtn = document.getElementById('apt-filter-past');
+if (aptFilterPastBtn) aptFilterPastBtn.addEventListener('click', () => filterAppointmentsList('past'));
+
+const pageAptSearch = document.getElementById('page-apt-search');
+if (pageAptSearch) {
+    pageAptSearch.addEventListener('input', () => renderAppointmentsList());
+}
+
+function renderAppointmentsList() {
+    const container = document.getElementById('page-all-appointments-container');
+    const searchInput = document.getElementById('page-apt-search');
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    if (!container) return;
+
+    const todayStr = formatDateForInput(new Date());
+
+    let filtered = allProAppointments.filter(apt => {
+        if (query) {
+            const hay = `${apt.clientName || ''} ${apt.clientAddress || ''} ${apt.diagnosis || ''} ${apt.category || ''} ${apt.date || ''}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+        }
+        if (currentAppointmentsFilter === 'today') {
+            return apt.date === todayStr;
+        } else if (currentAppointmentsFilter === 'upcoming') {
+            return apt.date >= todayStr;
+        } else if (currentAppointmentsFilter === 'past') {
+            return apt.date < todayStr;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="py-12 text-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <i class="fa-solid fa-calendar-xmark text-4xl text-slate-600 mb-3"></i>
+                <h4 class="text-base font-bold text-slate-300">Nessun appuntamento trovato</h4>
+                <p class="text-xs text-slate-500 mt-1">Non ci sono interventi corrispondenti ai criteri selezionati.</p>
+                <button type="button" onclick="switchSchedulePageTab('calendar')" class="mt-4 px-4 py-2 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 border border-orange-500/30 rounded-xl text-xs font-bold transition-all">
+                    Visualizza Calendario Fasce
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = '';
+    filtered.forEach(apt => {
+        const dObj = new Date(apt.date + 'T00:00:00');
+        const itDate = dObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const isPast = apt.date < todayStr;
+        const isToday = apt.date === todayStr;
+
+        const card = document.createElement('div');
+        card.className = `bg-slate-900 border ${isToday ? 'border-orange-500/50 ring-1 ring-orange-500/30' : 'border-slate-800'} rounded-2xl p-5 shadow-lg space-y-4 transition-all`;
+        card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl ${isToday ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : isPast ? 'bg-slate-800 text-slate-400' : 'bg-sky-500/20 text-sky-400 border border-sky-500/30'} flex items-center justify-center text-lg">
+                        <i class="fa-solid ${isToday ? 'fa-calendar-day' : isPast ? 'fa-calendar-check' : 'fa-clock'}"></i>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-base font-bold text-white capitalize">${escapeHtml(itDate)}</span>
+                            ${isToday ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase">Oggi</span>' : ''}
+                            ${isPast ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 uppercase">Concluso</span>' : ''}
+                        </div>
+                        <span class="text-xs font-mono font-bold text-orange-400"><i class="fa-solid fa-clock text-[10px] mr-1"></i>Fascia: ${escapeHtml(apt.timeSlot)}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20 uppercase tracking-wider">${escapeHtml(apt.category || 'Idraulica')}</span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${apt.urgency === 'high' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-slate-800 text-slate-300'} capitalize">${escapeHtml(apt.urgency || 'standard')}</span>
+                </div>
+            </div>
+
+            <!-- Client & Fault Details -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block">Dati del Cliente</span>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-orange-600/20 text-orange-400 flex items-center justify-center text-xs font-bold border border-orange-500/30">
+                            ${escapeHtml(apt.clientName ? apt.clientName.substring(0, 2).toUpperCase() : 'CL')}
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">${escapeHtml(apt.clientName || 'Cliente')}</div>
+                            <div class="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                <i class="fa-solid fa-location-dot text-orange-400"></i> ${escapeHtml(apt.clientAddress || 'Milano Centro')}
+                            </div>
+                        </div>
+                    </div>
+                    ${apt.clientPhone && apt.clientPhone !== 'N/D' ? `
+                    <div class="pt-1">
+                        <a href="tel:${escapeHtml(apt.clientPhone)}" class="inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-semibold bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1 rounded-lg border border-sky-500/20 transition-colors">
+                            <i class="fa-solid fa-phone text-[10px]"></i> Chiama: ${escapeHtml(apt.clientPhone)}
+                        </a>
+                    </div>` : ''}
+                </div>
+
+                <div class="space-y-2">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block">Diagnosi Tecnica Preliminare</span>
+                    <div class="text-xs text-slate-200 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                        <p class="font-medium">${escapeHtml(apt.diagnosis || apt.notes || 'Intervento di manutenzione programmato')}</p>
+                        ${apt.suggestedParts ? `
+                        <div class="mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-amber-300 flex items-start gap-1.5">
+                            <i class="fa-solid fa-screwdriver-wrench mt-0.5 text-amber-400 flex-shrink-0"></i>
+                            <span><strong>Ricambi consigliati:</strong> ${escapeHtml(apt.suggestedParts)}</span>
+                        </div>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800 flex-wrap gap-2">
+                <span class="text-[11px] text-slate-500">Ticket ID: <span class="font-mono">${escapeHtml(apt.ticketId ? apt.ticketId.substring(0, 8) : 'N/D')}...</span></span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openScheduleTicketModal('${escapeHtml(apt.ticketId)}', '${escapeHtml(apt.date)}', '${escapeHtml(apt.timeSlot)}')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-colors flex items-center gap-1.5 active:scale-95 shadow-sm">
+                        <i class="fa-solid fa-calendar-plus text-orange-400"></i> Modifica Data / Orario
+                    </button>
+                    <button type="button" onclick="deleteScheduleFromPage('${escapeHtml(apt.ticketId)}')" class="px-3 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-400 rounded-xl text-xs font-semibold border border-red-500/20 transition-colors flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-trash-can"></i> Annulla
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Attach global helpers to window
+window.openProSchedulePage = openProSchedulePage;
+window.closeProSchedulePage = closeProSchedulePage;
+window.switchSchedulePageTab = switchSchedulePageTab;
+window.setPresetDays = setPresetDays;
+window.filterAppointmentsList = filterAppointmentsList;
+window.toggleSlotFromPage = toggleSlotFromPage;
+window.deleteScheduleFromPage = deleteScheduleFromPage;
+window.loadPageCalendarSlots = loadPageCalendarSlots;
+window.loadPageAppointmentsList = loadPageAppointmentsList;
+window.loadPageWorkingHours = loadPageWorkingHours;

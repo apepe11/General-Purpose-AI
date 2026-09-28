@@ -50,7 +50,14 @@ def seed_database():
             id TEXT PRIMARY KEY, professional_id TEXT NOT NULL, homeowner_id TEXT NOT NULL,
             job_date TIMESTAMP NOT NULL, rating INTEGER NOT NULL, description TEXT,
             punctuality_rating INTEGER DEFAULT 5, quality_rating INTEGER DEFAULT 5, reliability_score REAL DEFAULT 5.0,
+            app_service_rating INTEGER DEFAULT 5,
             FOREIGN KEY(professional_id) REFERENCES users(id), FOREIGN KEY(homeowner_id) REFERENCES users(id)
+        );
+        CREATE TABLE IF NOT EXISTS app_feedbacks (
+            id TEXT PRIMARY KEY, user_id TEXT NOT NULL, service_rating INTEGER NOT NULL,
+            ai_accuracy_rating INTEGER DEFAULT 5, ease_of_use_rating INTEGER DEFAULT 5,
+            feedback_text TEXT, created_at TIMESTAMP NOT NULL,
+            FOREIGN KEY(user_id) REFERENCES users(id)
         );
         CREATE TABLE IF NOT EXISTS tickets (
             id TEXT PRIMARY KEY, user_id TEXT NOT NULL, professional_id TEXT, category TEXT NOT NULL,
@@ -64,9 +71,25 @@ def seed_database():
         );
     ''')
 
+    # Assicura account admin e professional demo di riferimento
+    cursor.execute("""
+        INSERT OR IGNORE INTO users (id, account_type, first_name, last_name, address, username, password_hash, zone, city)
+        VALUES ('2e6a1fb3-0bbe-4451-b8cd-7604cb73df54', 'admin', 'Administrator', 'System', 'System Headquarters', 'admin', ?, 'Milano Centro', 'Milano')
+    """, (hash_password("admin123"),))
+
+    cursor.execute("""
+        INSERT OR IGNORE INTO users (id, account_type, company_name, vat_number, service_type, address, phone_number, username, password_hash, zone, city)
+        VALUES ('a38b86bb-c99f-47c3-bf3b-77ce11deb02a', 'professional', 'Mario Impianti & Termoidraulica Rapida', 'IT01234567890', 'plumber', 'Via Monte Napoleone 8, Milano Centro', '+39 02 7600123', 'pro', ?, 'Milano Centro', 'Milano')
+    """, (hash_password("pro123"),))
+
+    cursor.execute("""
+        INSERT OR IGNORE INTO users (id, account_type, company_name, vat_number, service_type, address, phone_number, username, password_hash, zone, city)
+        VALUES ('b49c97cc-d00f-48d4-ca4c-88df22efc13b', 'professional', 'Servizi Professionali Milano', 'IT09876543210', 'electrician', 'Corso Buenos Aires 15, Milano Centro', '+39 02 8900456', 'professional', ?, 'Milano Centro', 'Milano')
+    """, (hash_password("pro123"),))
+
     # Liste per memorizzare gli ID generati
     homeowners = []
-    professionals = []
+    professionals = ['a38b86bb-c99f-47c3-bf3b-77ce11deb02a', 'b49c97cc-d00f-48d4-ca4c-88df22efc13b']
 
     print(f"Generazione di {NUM_HOMEOWNERS} Homeowners...")
     for i in range(NUM_HOMEOWNERS):
@@ -110,9 +133,9 @@ def seed_database():
         overall = round((q_rating + p_rating) / 2)
         
         cursor.execute("""
-            INSERT INTO interventions (id, professional_id, homeowner_id, job_date, rating, description, punctuality_rating, quality_rating, reliability_score)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (str(uuid.uuid4()), pro_id, home_id, random_date(365, 5), overall, f"Lavoro completato con successo. Voto: {overall}/5", p_rating, q_rating, rel_score))
+            INSERT INTO interventions (id, professional_id, homeowner_id, job_date, rating, description, punctuality_rating, quality_rating, reliability_score, app_service_rating)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (str(uuid.uuid4()), pro_id, home_id, random_date(365, 5), overall, f"Lavoro completato con successo. Voto: {overall}/5", p_rating, q_rating, rel_score, random.randint(4, 5)))
 
     print(f"Generazione di {NUM_TICKETS} Tickets attivi e storici...")
     stati = ['pending', 'in_progress', 'completed', 'rejected']

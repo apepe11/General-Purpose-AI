@@ -330,6 +330,8 @@ Il database viene inizializzato automaticamente con utenti e ticket pre-configur
 
 ---
 
+Manca da aggiungere la prenotazione dell'ticket per l'utente.
+
 ## 🎓 Contesto del Progetto
 Sviluppato per il corso universitario di **Business and Project Management**.  
 Progettato per dimostrare la fattibilità tecnica ed economica di un modello di disintermediazione intelligente tramite LLM multimodali verticali, analizzando la sostenibilità economica, il ROI dell'abbattimento dei *dry runs* e la reputazione meritocratica nel mercato B2B/B2C.
