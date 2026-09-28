@@ -20,6 +20,10 @@ CANDIDATE_MODELS = [
     'gemini-2.5-flash'
 ]
 
+'''CANDIDATE_MODELS = [
+    'gemini-3.8-flash'
+]'''
+
 # Baseline standard jobs se jobs.json è vuoto o non contiene categorie specifiche
 DEFAULT_TECHNICAL_JOBS = [
     {
