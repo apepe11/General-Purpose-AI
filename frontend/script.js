@@ -1790,6 +1790,121 @@ let currentUser = null;
             }
         }
 
+        // --- HOMEOWNER FULL DASHBOARD LOGIC ---
+        const hoDashboard = document.getElementById('ho-dashboard');
+        const openHoDashboardBtn = document.getElementById('open-ho-dashboard-btn');
+        const closeHoDashboardBtn = document.getElementById('close-ho-dashboard-btn');
+
+        if (openHoDashboardBtn) {
+            openHoDashboardBtn.addEventListener('click', () => {
+                // Close the settings modal
+                const profileModal = document.getElementById('profile-modal');
+                if (profileModal) profileModal.classList.add('hidden');
+                
+                // Hide chat and show dashboard
+                document.getElementById('app-container').classList.add('hidden');
+                hoDashboard.classList.remove('hidden');
+                
+                // Fetch data
+                loadHoDashboardData();
+            });
+        }
+
+        if (closeHoDashboardBtn) {
+            closeHoDashboardBtn.addEventListener('click', () => {
+                // Hide dashboard and show chat again
+                hoDashboard.classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+            });
+        }
+
+        async function loadHoDashboardData() {
+            if (!currentUser) return;
+            
+            // 1. Load Profile Info
+            try {
+                const profileRes = await fetch(`${BACKEND_URL}/profile/${currentUser}`);
+                if (profileRes.ok) {
+                    const data = await profileRes.json();
+                    document.getElementById('ho-dash-profile-info').innerHTML = `
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Full Name</span>
+                            <strong class="text-white text-base">${data.firstName || ''} ${data.lastName || ''}</strong>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Home Address</span>
+                            <strong class="text-white text-base">${data.address || 'Not specified'}</strong>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Service Area</span>
+                            <strong class="text-white text-base">${data.zone || 'Milano Centro'}, ${data.city || 'Milano'}</strong>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tickets Created in Chat</span>
+                            <strong class="text-emerald-400 text-2xl font-mono">${data.stats?.totalTickets || 0}</strong>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error("Error loading dashboard profile", e);
+            }
+
+            // 2. Load History/Tickets (derived from chat interactions)
+            try {
+                const ticketsRes = await fetch(`${BACKEND_URL}/api/tickets?user_id=${currentUser}`);
+                if (ticketsRes.ok) {
+                    const tickets = await ticketsRes.json();
+                    const list = document.getElementById('ho-dash-history-list');
+                    list.innerHTML = '';
+                    
+                    if (tickets.length === 0) {
+                        list.innerHTML = `
+                            <div class="col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-8 text-center text-slate-500">
+                                <i class="fa-solid fa-comment-slash text-3xl mb-2 text-slate-600 block"></i>
+                                You haven't generated any interventions via AI chat yet.
+                            </div>
+                        `;
+                    } else {
+                        tickets.forEach(t => {
+                            const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-US') : '-';
+                            
+                            // Status color coding
+                            let statusBadge = '<span class="text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Pending</span>';
+                            if (t.status === 'completed') statusBadge = '<span class="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Completed</span>';
+                            else if (t.status === 'rejected') statusBadge = '<span class="text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">Rejected</span>';
+                            else if (t.status === 'in_progress') statusBadge = '<span class="text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">In Progress</span>';
+
+                            list.innerHTML += `
+                                <div class="bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-xl p-5 shadow transition-colors flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex justify-between items-start mb-3 border-b border-slate-700/60 pb-3">
+                                            <div>
+                                                <span class="text-xs font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-wrench"></i> ${t.category}</span>
+                                                <p class="text-slate-400 text-xs mt-1"><i class="fa-regular fa-calendar mr-1"></i> Request Date: ${dateStr}</p>
+                                            </div>
+                                            ${statusBadge}
+                                        </div>
+                                        <p class="text-sm text-slate-200 mb-4 line-clamp-3 leading-relaxed" title="${t.diagnosis}">
+                                            <strong class="text-slate-400 block mb-1 text-[11px] uppercase">AI Diagnosis:</strong>
+                                            ${t.diagnosis}
+                                        </p>
+                                    </div>
+                                    <div class="bg-slate-900/60 rounded-lg p-3 text-xs flex justify-between items-center border border-slate-800">
+                                        <span class="text-slate-300">
+                                            <i class="fa-solid fa-user-tie text-slate-500 mr-1"></i> <strong>Pro:</strong> ${t.professional_name || 'Unassigned'}
+                                        </span>
+                                        ${t.status === 'completed' ? `<span class="text-orange-500 font-semibold"><i class="fa-solid fa-star"></i> Rated</span>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading history", e);
+            }
+        }
+
         window.quickFillTicketIssue = function(text) {
             if (chatInput) {
                 chatInput.value = text;
