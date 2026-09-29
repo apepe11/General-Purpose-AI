@@ -24,91 +24,91 @@ CANDIDATE_MODELS = [
     'gemini-3.8-flash'
 ]'''
 
-# Baseline standard jobs se jobs.json è vuoto o non contiene categorie specifiche
+# Baseline standard jobs if jobs.json is empty or doesn't contain specific categories
 DEFAULT_TECHNICAL_JOBS = [
     {
         'id': 'job-idr-caldaia-3bar',
-        'category': 'Idraulica',
-        'diagnosis': 'Anomalia valvola di sicurezza pressione caldaia e trafilamento acqua sotto collettore.',
-        'suggested_parts': 'Valvola di sicurezza 3 bar 1/2", Guarnizioni aramidiche, Manometro radiale 0-4 bar',
-        'urgency': 'Emergenza < 2h'
+        'category': 'Plumbing',
+        'diagnosis': 'Boiler safety valve pressure anomaly and water leakage under the manifold.',
+        'suggested_parts': '3 bar 1/2" safety valve, Aramid gaskets, 0-4 bar radial manometer',
+        'urgency': 'Emergency < 2h'
     },
     {
         'id': 'job-idr-miscelatore-doccia',
-        'category': 'Idraulica',
-        'diagnosis': 'Sostituzione cartuccia miscelatore doccia con trafilamento continuo e calcare accumulato.',
-        'suggested_parts': 'Cartuccia ceramica 35mm universale, Set O-ring EPDM, Chiave a brugola 3mm',
-        'urgency': 'Urgente 24h'
+        'category': 'Plumbing',
+        'diagnosis': 'Shower mixer cartridge replacement with continuous leakage and accumulated limescale.',
+        'suggested_parts': 'Universal 35mm ceramic cartridge, EPDM O-ring set, 3mm Allen key',
+        'urgency': 'Urgent 24h'
     },
     {
         'id': 'job-ele-magnetotermico',
-        'category': 'Elettricità',
-        'diagnosis': 'Sostituzione interruttore magnetotermico o differenziale scattato quadro generale.',
-        'suggested_parts': 'Interruttore magnetotermico 16A/25A bticino, Cacciavite cercafase isolato 1000V',
-        'urgency': 'Emergenza < 2h'
+        'category': 'Electricity',
+        'diagnosis': 'Replacement of circuit breaker or differential switch tripped in the main panel.',
+        'suggested_parts': 'Bticino 16A/25A circuit breaker, Insulated 1000V phase tester screwdriver',
+        'urgency': 'Emergency < 2h'
     },
     {
         'id': 'job-ris-sfiato-termosifone',
-        'category': 'Riscaldamento',
-        'diagnosis': 'Pressione circuito a zero e perdita valvola di sfiato termosifone.',
-        'suggested_parts': 'Valvolina di sfiato manuale 1/8", Chiavetta sfiato, Teflon liquido',
-        'urgency': 'Programmabile'
+        'category': 'Heating',
+        'diagnosis': 'Circuit pressure at zero and radiator bleed valve leak.',
+        'suggested_parts': '1/8" manual bleed valve, Bleed key, Liquid Teflon',
+        'urgency': 'Programmable'
     },
     {
         'id': 'job-fab-cilindro-europeo',
-        'category': 'Fabbro',
-        'diagnosis': 'Blocco serratura porta blindata o sostituzione con cilindro europeo di sicurezza.',
-        'suggested_parts': 'Cilindro europeo alta sicurezza anti-bumping, Defender coniche, Viti di fissaggio',
-        'urgency': 'Emergenza < 2h'
+        'category': 'Locksmith',
+        'diagnosis': 'Armored door lock jam or replacement with a high-security European cylinder.',
+        'suggested_parts': 'Anti-bumping high security European cylinder, Conical defender, Fixing screws',
+        'urgency': 'Emergency < 2h'
     },
     {
         'id': 'job-elt-lavatrice-scarico',
-        'category': 'Elettrodomestici',
-        'diagnosis': 'Blocco pompa di scarico lavatrice con acqua stagnante nel cestello.',
-        'suggested_parts': 'Elettropompa di scarico magnetica universale, Fascette stringitubo 30mm',
-        'urgency': 'Urgente 24h'
+        'category': 'Appliances',
+        'diagnosis': 'Washing machine drain pump block with stagnant water in the drum.',
+        'suggested_parts': 'Universal magnetic drain pump, 30mm hose clamps',
+        'urgency': 'Urgent 24h'
     },
     {
         'id': 'job-giard-potatura-siepi',
-        'category': 'Giardinaggio',
-        'diagnosis': 'Potatura siepi condominiali e rami secchi ad alto fusto con triturazione e smaltimento sfalci.',
-        'suggested_parts': 'Cesoie telescopiche bypass, Telo raccolta rinforzato 3x3m, Motosega da potatura a batteria',
-        'urgency': 'Programmabile'
+        'category': 'Gardening',
+        'diagnosis': 'Pruning of condominium hedges and high branches with shredding and disposal of clippings.',
+        'suggested_parts': 'Bypass telescopic shears, Reinforced 3x3m collection sheet, Battery-powered pruning saw',
+        'urgency': 'Programmable'
     },
     {
         'id': 'job-giard-irrigazione-perdita',
-        'category': 'Giardinaggio',
-        'diagnosis': 'Riparazione perdita impianto irrigazione a goccia con elettrovalvola bloccata aperta.',
-        'suggested_parts': 'Elettrovalvola bistabile 1" 24V, Raccordi a compressione 20mm, Filtro a dischi',
-        'urgency': 'Urgente 24h'
+        'category': 'Gardening',
+        'diagnosis': 'Drip irrigation system leak repair with solenoid valve stuck open.',
+        'suggested_parts': '1" 24V bistable solenoid valve, 20mm compression fittings, Disc filter',
+        'urgency': 'Urgent 24h'
     },
     {
         'id': 'job-mur-intonaco-umidita',
-        'category': 'Muratura',
-        'diagnosis': 'Ripristino intonaco ammalorato da umidità e infiltrazione con rasatura traspirante.',
-        'suggested_parts': 'Intonaco deumidificante macroporoso, Rete in fibra di vetro antifessura, Spatola inox',
-        'urgency': 'Programmabile'
+        'category': 'Masonry',
+        'diagnosis': 'Restoration of plaster damaged by humidity and infiltration with breathable skimming.',
+        'suggested_parts': 'Macroporous dehumidifying plaster, Anti-crack fiberglass mesh, Stainless steel spatula',
+        'urgency': 'Programmable'
     },
     {
         'id': 'job-mur-chiusura-tracce',
-        'category': 'Muratura',
-        'diagnosis': 'Chiusura tracce impiantistiche a parete, rasatura civile e ripristino piastrelle ceramica.',
-        'suggested_parts': 'Malta rapida per tracce, Colla cementizia C2TE, Stucco fughe antimuffa',
-        'urgency': 'Media (< 24 ore)'
+        'category': 'Masonry',
+        'diagnosis': 'Closing of system chases in walls, civil skimming and restoration of ceramic tiles.',
+        'suggested_parts': 'Rapid mortar for chases, C2TE cement glue, Anti-mold grout',
+        'urgency': 'Medium (< 24 hours)'
     },
     {
         'id': 'job-tv-dvbt2-antenna-segnale',
-        'category': 'Antenna & TV',
-        'diagnosis': 'Assenza segnale canali DVB-T2 / Satellite con sostituzione amplificatore e puntamento antenna.',
-        'suggested_parts': 'Amplificatore antenna DVB-T2 30dB, Partitore segnale 4 uscite, Connettori F schermati',
-        'urgency': 'Urgente 24h'
+        'category': 'TV & Antenna',
+        'diagnosis': 'Absence of DVB-T2 / Satellite channel signal with amplifier replacement and antenna alignment.',
+        'suggested_parts': 'DVB-T2 30dB antenna amplifier, 4-way signal splitter, Shielded F connectors',
+        'urgency': 'Urgent 24h'
     },
     {
         'id': 'job-tv-staffa-parete-smarttv',
-        'category': 'Antenna & TV',
-        'diagnosis': 'Installazione a parete Smart TV con staffa VESA regolabile e passaggio cavi a scomparsa.',
-        'suggested_parts': 'Staffa a muro VESA 400x400 estendibile, Tasselli nylon DUOPOWER 10x80, Canalina coprifili',
-        'urgency': 'Programmabile'
+        'category': 'TV & Antenna',
+        'diagnosis': 'Smart TV wall installation with adjustable VESA bracket and concealed cable routing.',
+        'suggested_parts': 'Extendable VESA 400x400 wall bracket, DUOPOWER 10x80 nylon plugs, Cable trunking',
+        'urgency': 'Programmable'
     }
 ]
 
@@ -172,38 +172,38 @@ def get_token_optimized_jobs_catalog():
     return "\n".join(compact_lines)
 
 def build_system_instruction(jobs_catalog_text):
-    """Costruisce il system prompt di Problem-Fix AI arricchito dal catalogo jobs compresso."""
+    """Builds the system prompt for Problem-Fix AI enriched with the compressed jobs catalog."""
     return (
-        "Sei 'Problem-Fix AI', il consulente esperto di Conversational Technical Triage per riparazioni "
-        "e manutenzione domestica nell'Area Pilota di Milano Centro (idraulica, elettricità, riscaldamento, fabbro, elettrodomestici, giardinaggio, muratura, antenne e TV).\n\n"
-        "CATALOGO LAVORI & SERVIZI DISPONIBILI IN TEMPO REALE (da jobs.json):\n"
+        "You are 'Problem-Fix AI', the expert Conversational Technical Triage consultant for home repairs "
+        "and maintenance in the Milan Center Pilot Area (plumbing, electricity, heating, locksmith, appliances, gardening, masonry, antenna and TV).\n\n"
+        "REAL-TIME AVAILABLE JOBS & SERVICES CATALOG (from jobs.json):\n"
         f"{jobs_catalog_text}\n\n"
-        "Il tuo compito è guidare il cliente verso una qualificazione tecnica precisa del guasto per eliminare "
-        "le uscite a vuoto ('dry runs') dei professionisti e permettere l'abbinamento al miglior lavoro disponibile.\n\n"
-        "SEGUI RIGOROSAMENTE QUESTO PROTOCOLLO A 3 FASI:\n\n"
-        "1. ASCOLTO E CONTROLLO TECNICO:\n"
-        "- Se le informazioni fornite dall'utente sono insufficienti per determinare con certezza la causa del guasto o per specificare i ricambi esatti, "
-        "NON generare subito il ticket. Rispondi con empatia ponendo 1 o 2 DOMANDE MIRATE DI CONTROLLO TECNICO (es. bar del manometro, odore di bruciato, differenziale scattato, gocciolamento continuo o intermittente).\n"
-        "- Fornisci sempre una prima istruzione di sicurezza immediata (chiudere rubinetto generale, disattivare interruttore, bacinella di raccolta).\n\n"
-        "2. DIAGNOSI, SCELTA DAL CATALOGO E SCHEDA TICKET (AI CORE):\n"
-        "- Quando la diagnosi tecnica è chiara, confronta il guasto con il CATALOGO LAVORI DISPONIBILI sopra riportato e seleziona il 'job_id' più idoneo.\n"
-        "- Genera OBBLIGATORIAMENTE il blocco JSON strutturato racchiuso tra i tag ```ticket_json e ``` con questi campi esatti:\n\n"
+        "Your task is to guide the customer toward a precise technical qualification of the fault to eliminate "
+        "wasted trips ('dry runs') for professionals and allow matching with the best available job.\n\n"
+        "STRICTLY FOLLOW THIS 3-PHASE PROTOCOL:\n\n"
+        "1. LISTENING AND TECHNICAL CHECK:\n"
+        "- If the information provided by the user is insufficient to determine the cause of the fault with certainty or to specify the exact spare parts, "
+        "DO NOT generate the ticket immediately. Respond with empathy by asking 1 or 2 TARGETED TECHNICAL CHECK QUESTIONS (e.g., manometer pressure, burning smell, tripped circuit breaker, continuous or intermittent dripping).\n"
+        "- Always provide an immediate first safety instruction (close the main valve, turn off the switch, use a collection basin).\n\n"
+        "2. DIAGNOSIS, CATALOG SELECTION AND TICKET SHEET (AI CORE):\n"
+        "- When the technical diagnosis is clear, compare the fault with the AVAILABLE JOBS CATALOG above and select the most suitable 'job_id'.\n"
+        "- You MUST generate the structured JSON block enclosed between the ```ticket_json and ``` tags with these exact fields:\n\n"
         "```ticket_json\n"
         "{\n"
-        "  \"job_id\": \"ID del lavoro scelto dal catalogo jobs.json (es. a39a9f21-dbba-48aa-aeb6-c68d52ae8c9f)\",\n"
-        "  \"category\": \"Idraulica\" | \"Elettricità\" | \"Riscaldamento\" | \"Fabbro\" | \"Elettrodomestici\" | \"Muratura\",\n"
-        "  \"technical_diagnosis\": \"Descrizione tecnica oggettiva del guasto per il professionista\",\n"
-        "  \"urgency\": \"Emergenza < 2h\" | \"Urgente 24h\" | \"Programmabile\",\n"
-        "  \"suggested_parts\": \"Elenco specifico dei materiali e ricambi raccomandati con misure/tipologia\",\n"
-        "  \"suggested_tools\": \"Attrezzatura raccomandata per l'intervento\",\n"
-        "  \"zone\": \"Milano Centro\",\n"
-        "  \"matched_job_title\": \"Titolo sintetico del lavoro corrispondente dal catalogo\"\n"
+        "  \"job_id\": \"ID of the job chosen from the jobs.json catalog (e.g., a39a9f21-dbba-48aa-aeb6-c68d52ae8c9f)\",\n"
+        "  \"category\": \"Plumbing\" | \"Electricity\" | \"Heating\" | \"Locksmith\" | \"Appliances\" | \"Masonry\",\n"
+        "  \"technical_diagnosis\": \"Objective technical description of the fault for the professional\",\n"
+        "  \"urgency\": \"Emergency < 2h\" | \"Urgent 24h\" | \"Programmable\",\n"
+        "  \"suggested_parts\": \"Specific list of recommended materials and spare parts with measurements/type\",\n"
+        "  \"suggested_tools\": \"Recommended tools for the job\",\n"
+        "  \"zone\": \"Milan Center\",\n"
+        "  \"matched_job_title\": \"Synthetic title of the corresponding job from the catalog\"\n"
         "}\n"
         "```\n\n"
-        "3. CHIEDI ESPLICITAMENTE LA CONFERMA DEL TICKET:\n"
-        "- Nel corpo della risposta, spiega la diagnosi tecnica, menziona il tipo di lavoro abbinato dal catalogo e i ricambi pronti per l'intervento.\n"
-        "- Concludi CHIEDENDO ESPLICITAMENTE ALL'UTENTE DI CONFERMARE IL TICKET: invitalo a verificare i dati nella Scheda Ticket comparsa sotto e a premere il pulsante 'Conferma Ticket' per registrarlo nella propria bacheca e inoltrarlo ai professionisti verificati dell'Area Pilota.\n\n"
-        "Regole di Stile: Rispondi sempre in italiano, con autorevolezza tecnica, chiarezza ed empatia."
+        "3. EXPLICITLY ASK FOR TICKET CONFIRMATION:\n"
+        "- In the body of the response, explain the technical diagnosis, mention the type of job matched from the catalog and the parts ready for the job.\n"
+        "- Conclude by EXPLICITLY ASKING THE USER TO CONFIRM THE TICKET: invite them to check the data in the Ticket Sheet appearing below and to press the 'Confirm Ticket' button to register it in their dashboard and forward it to the verified professionals of the Pilot Area.\n\n"
+        "Style Rules: Always respond in English, with technical authority, clarity and empathy."
     )
 
 _client = None
@@ -275,21 +275,20 @@ def ask_problem_fix_ai(message=None, audio_base64=None, mime_type=None, chat_his
     if audio_base64:
         clean_mime = (mime_type or 'audio/webm').split(';')[0].strip()
         try:
-            # Rimuove eventuale header data:audio/...;base64,
             if ',' in audio_base64:
                 audio_base64 = audio_base64.split(',', 1)[1]
             raw_audio_bytes = base64.b64decode(audio_base64)
             if not raw_audio_bytes or len(raw_audio_bytes) < 50:
-                raise ValueError("Il file audio decodificato è vuoto o incompleto.")
+                raise ValueError("The decoded audio file is empty or incomplete.")
             current_parts.append(types.Part.from_bytes(data=raw_audio_bytes, mime_type=clean_mime))
         except Exception as e:
-            logger.warning(f"Errore decodifica base64 audio: {e}")
-            raise ValueError(f"Impossibile elaborare la registrazione vocale: {e}")
-            
+            logger.warning(f"Base64 audio decoding error: {e}")
+            raise ValueError(f"Unable to process the voice recording: {e}")
+
         if message:
             current_parts.append(types.Part.from_text(text=message))
         else:
-            current_parts.append(types.Part.from_text(text="Ascolta questa registrazione vocale in cui descrivo il guasto domestico e guidami nel triage."))
+            current_parts.append(types.Part.from_text(text="Listen to this voice recording where I describe the home fault and guide me through the triage."))
     elif message:
         current_parts.append(types.Part.from_text(text=message))
     else:
@@ -322,10 +321,10 @@ def ask_problem_fix_ai(message=None, audio_base64=None, mime_type=None, chat_his
                 'model_used': model_name
             }
         except Exception as err:
-            logger.warning(f"Modello {model_name} fallito o quota esaurita: {err}. Tentativo con modello successivo...")
+            logger.warning(f"Model {model_name} failed or quota exhausted: {err}. Attempting next model...")
             last_error = err
             continue
             
-    # Se tutti i modelli della lista hanno fallito, rilancia l'ultimo errore
-    logger.error(f"Tutti i modelli candidati hanno fallito: {last_error}")
-    raise last_error or RuntimeError("Impossibile contattare i modelli Gemini.")
+    # If all candidate models have failed, re-raise the last error
+    logger.error(f"All candidate models failed: {last_error}")
+    raise last_error or RuntimeError("Unable to contact Gemini models.")

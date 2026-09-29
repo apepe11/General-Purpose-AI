@@ -1,37 +1,175 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #ea580c; }
-        .chat-bubble-user { background-color: #ea580c; color: #ffffff; border-bottom-right-radius: 4px; }
-        .chat-bubble-ai { background-color: #1e293b; color: #f1f5f9; border-bottom-left-radius: 4px; }
-        .star-rating i { cursor: pointer; transition: color 0.2s; }
-        .star-rating i:hover, .star-rating i.active { color: #f59e0b; }
-        .voice-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #ffffff;
-            cursor: pointer;
-            box-shadow: 0 0 4px rgba(0,0,0,0.5);
-        }
-        .voice-slider::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #ffffff;
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 0 4px rgba(0,0,0,0.5);
-        }
-        @keyframes soundWave {
-            0%, 100% { height: 6px; }
-            50% { height: 20px; }
-        }
-        .sound-wave-bar {
-            display: inline-block;
-            animation: soundWave 1.1s ease-in-out infinite;
-        }
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+
+/* =========================================
+   WARM TERRACOTTA & CREAM PALETTE OVERRIDES
+========================================= */
+
+body { 
+    font-family: 'Quicksand', sans-serif !important; 
+    background-color: #FCF5F0 !important; /* Warm Cream/Ivory */
+    color: #4A362B !important; /* Rich Espresso */
+}
+
+/* Global Backgrounds (Overrides hardcoded dark navy) */
+#landing-page, 
+#app-container, 
+#pro-dashboard, 
+#ho-dashboard, 
+#pro-schedule-page, 
+#sidebar, 
+.bg-\[\#020617\] {
+    background-color: #FCF5F0 !important; 
+    background-image: none !important;
+}
+
+/* Cards, Modals, and Sidebars */
+.bg-slate-900, .bg-slate-950, .bg-slate-800, .bg-slate-850,
+.bg-slate-900\/90, .bg-slate-950\/70, .bg-slate-800\/80, .bg-slate-800\/60,
+.bg-slate-950\/60, .bg-slate-950\/50, .bg-slate-900\/80, .bg-slate-950\/80 {
+    background-color: #F5EAE3 !important; /* Soft Warm Clay/Beige */
+    border-color: #E6D5CB !important; /* Warm Peach Border */
+    box-shadow: 0 8px 24px rgba(226, 125, 96, 0.08) !important;
+}
+
+/* Typography (Inverts light text to Espresso for readability) */
+.text-white, .text-slate-100, .text-slate-200, .text-slate-300 {
+    color: #4A362B !important; /* Rich Espresso */
+}
+
+.text-slate-400, .text-slate-500 {
+    color: #937A6A !important; /* Warm Muted Taupe */
+}
+
+/* Primary Accents (Icons & Text highlights) */
+.text-orange-400, .text-orange-500, .text-orange-600,
+.text-amber-400, .text-amber-300 {
+    color: #E27D60 !important; /* Warm Terracotta */
+}
+
+/* Primary Buttons */
+.bg-orange-600, .bg-orange-500, .bg-orange-600\/80 {
+    background-color: #E27D60 !important; /* Warm Terracotta */
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(226, 125, 96, 0.3) !important;
+}
+
+/* Button Hover State */
+.bg-orange-600:hover, .bg-orange-500:hover, .bg-orange-600\/80:hover {
+    background-color: #C86A4F !important; /* Darker Terracotta */
+    color: #ffffff !important;
+}
+
+/* Gradients (Flattened to Terracotta) */
+.from-orange-600, .to-amber-600, .to-amber-500, 
+.hover\:from-orange-500, .hover\:to-amber-500 {
+    background: #E27D60 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+}
+
+/* Secondary Button Backgrounds (Tinted backgrounds) */
+.bg-orange-600\/20, .bg-orange-500\/20, .bg-orange-500\/10,
+.bg-amber-500\/20, .bg-amber-500\/10, .bg-slate-800\/50 {
+    background-color: #FAEDE8 !important; /* Very light terracotta tint */
+    color: #E27D60 !important; 
+    border-color: #E6D5CB !important;
+}
+
+/* Inputs and Textareas */
+input, textarea, select {
+    background-color: #ffffff !important;
+    color: #4A362B !important;
+    border: 1px solid #E6D5CB !important; 
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: #E27D60 !important;
+    box-shadow: 0 0 0 2px rgba(226, 125, 96, 0.2) !important;
+}
+
+/* Structural Borders */
+.border-slate-800, .border-slate-700, .border-slate-800\/80, 
+.border-slate-700\/60, .border-slate-700\/80, .border-orange-500\/30, .border-orange-500\/40 {
+    border-color: #E6D5CB !important;
+}
+
+/* Chat Bubbles */
+.chat-bubble-user { 
+    background-color: #F0D3C4 !important; /* Soft Warm Peach */
+    color: #4A362B !important; 
+    border-bottom-right-radius: 4px; 
+}
+.chat-bubble-ai { 
+    background-color: #ffffff !important; 
+    color: #4A362B !important; 
+    border: 1px solid #E6D5CB !important;
+    border-bottom-left-radius: 4px; 
+}
+
+/* Overlays & Modals (Frosted Warm Cream) */
+.bg-black\/80, .bg-black, .bg-opacity-70 {
+    background-color: rgba(252, 245, 240, 0.85) !important;
+    backdrop-filter: blur(8px);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #FCF5F0; }
+::-webkit-scrollbar-thumb { background: #E6D5CB; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #E27D60; }
+
+/* =========================================
+   ERADICATE REMAINING DARK GRADIENTS & OPACITIES
+   (Fixes Top Bar, Hero Card, and Purple Banner)
+========================================= */
+
+/* 1. Force Top Navigation Bar and Opacity Backgrounds to Warm Clay */
+.bg-slate-950\/90,
+.bg-slate-900\/90 {
+    background-color: #F5EAE3 !important;
+    background-image: none !important;
+    border-bottom: 1px solid #E6D5CB !important;
+}
+
+/* 2. Strip Dark Gradients from User Hero Card & Evaluation Banner */
+.from-slate-900, 
+.via-slate-850, 
+.to-slate-900,
+.from-purple-950\/40, 
+.via-slate-900, 
+.to-indigo-950\/40 {
+    background-color: #F5EAE3 !important;
+    background-image: none !important;
+}
+
+/* 3. Convert Purple Banner Accents to Terracotta */
+.text-purple-400, 
+.text-purple-300,
+.text-indigo-400 {
+    color: #E27D60 !important; 
+}
+
+/* 4. Convert Purple/Indigo Buttons and Borders to Warm Tints */
+.bg-purple-600\/20, 
+.hover\:bg-purple-600\/30,
+.bg-purple-500\/20 {
+    background-color: #FAEDE8 !important; 
+    color: #E27D60 !important; 
+    border-color: #E6D5CB !important; 
+}
+
+.border-purple-500\/30 {
+    border-color: #E6D5CB !important;
+}
+
+/* 5. Fix the Gradient Buttons inside the Purple Banner */
+.from-purple-600, 
+.to-indigo-600, 
+.hover\:from-purple-500, 
+.hover\:to-indigo-500 {
+    background-color: #E27D60 !important; 
+    background-image: none !important;
+    color: #ffffff !important;
+}

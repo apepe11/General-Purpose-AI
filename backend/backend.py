@@ -426,8 +426,8 @@ def sync_jobs_with_db():
     conn.close()
     
     st_category_map = {
-        'plumber': 'Idraulica', 'electrician': 'Elettricità', 'gardener': 'Giardinaggio',
-        'mason': 'Muratura', 'tv_technician': 'Antenna & TV', 'carpenter': 'Fabbro', 'painter': 'Tinteggiatura'
+        'plumber': 'Plumbing', 'electrician': 'Electrical', 'gardener': 'Gardening',
+        'mason': 'Masonry', 'tv_technician': 'TV & Antenna', 'carpenter': 'Locksmith', 'painter': 'Painting'
     }
     jobs = []
     for r in int_rows:
@@ -573,7 +573,7 @@ def signup():
     city = data.get('city') or 'Milano'
 
     if not username or not password:
-        return jsonify({'error': 'Username e password sono obbligatori'}), 400
+        return jsonify({'error': 'Username and password are required'}), 400
 
     try:
         conn = get_db_connection()
@@ -596,12 +596,12 @@ def signup():
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (user_id, acc_type, data.get('firstName', 'Admin'), data.get('lastName', 'User'), data.get('address', 'System'), username, hash_password(password), zone, city))
         else:
-            return jsonify({'error': f'Tipo di account non valido: {acc_type}'}), 400
+            return jsonify({'error': f'Invalid account type: {acc_type}'}), 400
             
         conn.commit()
-        return jsonify({'message': 'Utente creato con successo', 'userId': user_id, 'accountType': acc_type, 'username': username, 'zone': zone, 'city': city}), 201
+        return jsonify({'message': 'User created successfully', 'userId': user_id, 'accountType': acc_type, 'username': username, 'zone': zone, 'city': city}), 201
     except sqlite3.IntegrityError:
-        return jsonify({'error': 'Username già in uso'}), 400
+        return jsonify({'error': 'Username already in use'}), 400
     except Exception as e:
         return jsonify({'error': str(e)}), 500
     finally:
@@ -618,8 +618,8 @@ def login():
     user = cursor.fetchone()
     conn.close()
     if user:
-        return jsonify({'message': 'Login effettuato', 'userId': user[0], 'accountType': user[1], 'username': user[2], 'zone': user[3] or 'Milano Centro', 'city': user[4] or 'Milano'}), 200
-    return jsonify({'error': 'Credenziali non valide'}), 401
+        return jsonify({'message': 'Login successful', 'userId': user[0], 'accountType': user[1], 'username': user[2], 'zone': user[3] or 'Milan Center', 'city': user[4] or 'Milan'}), 200
+    return jsonify({'error': 'Invalid credentials'}), 401
 
 @app.route('/profile/<user_id>', methods=['GET'])
 def get_profile(user_id):
@@ -629,7 +629,7 @@ def get_profile(user_id):
     user = cursor.fetchone()
     if not user:
         conn.close()
-        return jsonify({'error': 'Utente non trovato'}), 404
+        return jsonify({'error': 'User not found'}), 404
 
     actual_user_id = user[0]
     acc_type = user[1]
@@ -666,7 +666,7 @@ def manage_profile(user_id):
     user_row = cursor.fetchone()
     if not user_row:
         conn.close()
-        return jsonify({'error': 'Utente non trovato'}), 404
+        return jsonify({'error': 'User not found'}), 404
     actual_user_id = user_row[0]
     
     if request.method == 'PUT':
@@ -692,9 +692,9 @@ def manage_profile(user_id):
                 else:
                     cursor.execute("UPDATE users SET company_name=?, vat_number=?, service_type=?, address=?, phone_number=?, username=?, zone=?, city=? WHERE id=?", (data.get('companyName'), data.get('vatNumber'), data.get('serviceType'), data.get('address'), data.get('phoneNumber'), data.get('username'), zone, city, actual_user_id))
             conn.commit()
-            return jsonify({'message': 'Profilo aggiornato con successo'}), 200
+            return jsonify({'message': 'Profile updated successfully'}), 200
         except sqlite3.IntegrityError:
-            return jsonify({'error': 'Username già in uso'}), 400
+            return jsonify({'error': 'Username already in use'}), 400
         finally:
             conn.close()
             
@@ -707,7 +707,7 @@ def manage_profile(user_id):
             cursor.execute("DELETE FROM users WHERE id=?", (actual_user_id,))
             conn.commit()
             delete_jobs_for_user(actual_user_id)
-            return jsonify({'message': 'Account eliminato con successo'}), 200
+            return jsonify({'message': 'Account deleted successfully'}), 200
         except Exception as e:
             return jsonify({'error': str(e)}), 500
         finally:
@@ -767,9 +767,9 @@ def manage_favorites(user_id):
         try:
             cursor.execute("INSERT INTO favorites (user_id, professional_id) VALUES (?, ?)", (user_id, data.get('professionalId')))
             conn.commit()
-            return jsonify({'message': 'Aggiunto ai preferiti'}), 201
+            return jsonify({'message': 'Added to favorites'}), 201
         except sqlite3.IntegrityError:
-            return jsonify({'message': 'Già presente nei preferiti'}), 200
+            return jsonify({'message': 'Already in favorites'}), 200
         finally:
             conn.close()
     elif request.method == 'DELETE':
@@ -777,7 +777,7 @@ def manage_favorites(user_id):
         cursor.execute("DELETE FROM favorites WHERE user_id=? AND professional_id=?", (user_id, data.get('professionalId')))
         conn.commit()
         conn.close()
-        return jsonify({'message': 'Rimosso dai preferiti'}), 200
+        return jsonify({'message': 'Removed from favorites'}), 200
 
 @app.route('/interventions', methods=['POST'])
 def add_intervention():
@@ -791,7 +791,7 @@ def add_intervention():
         
         if not home_id:
             conn.close()
-            return jsonify({'error': 'Identificativo utente mancante'}), 400
+            return jsonify({'error': 'User ID missing'}), 400
 
         # Verifica rigorosa: solo gli utenti con account 'homeowner' possono valutare interventi e servizio
         cursor.execute("SELECT id, first_name, last_name, zone, account_type FROM users WHERE id = ? OR username = ?", (home_id, home_id))
@@ -799,7 +799,7 @@ def add_intervention():
         if not u_row or u_row[4] != 'homeowner':
             conn.close()
             return jsonify({
-                'error': 'Accesso negato: solo i clienti privati (homeowner) possono valutare l\'intervento e il servizio dell\'applicazione.'
+                'error': 'Access denied: only private clients (homeowner) can rate the intervention and the application service.'
             }), 403
 
         actual_home_id = u_row[0]
@@ -842,7 +842,7 @@ def add_intervention():
         
         new_score = calculate_reliability_score(prof_id)
         return jsonify({
-            'message': 'Intervento e valutazione del servizio salvati con successo',
+            'message': 'Intervention and service rating saved successfully',
             'interventionId': int_id,
             'jobId': int_id,
             'reliabilityScore': new_score['reliabilityScore'],
@@ -861,14 +861,14 @@ def manage_app_feedback():
         user_id = data.get('userId') or data.get('homeownerId')
         if not user_id:
             conn.close()
-            return jsonify({'error': 'ID utente richiesto'}), 400
+            return jsonify({'error': 'User ID required'}), 400
         
         # Verifica ruolo: solo homeowner può valutare il servizio dell'app
         cursor.execute("SELECT id, account_type, first_name, last_name FROM users WHERE id = ? OR username = ?", (user_id, user_id))
         u_info = cursor.fetchone()
         if not u_info or u_info[1] != 'homeowner':
             conn.close()
-            return jsonify({'error': 'Accesso negato: solo i clienti (homeowner) possono valutare il servizio dell\'applicazione.'}), 403
+            return jsonify({'error': 'Access denied: only customers (homeowner) can rate the application service.'}), 403
         
         fb_id = str(uuid.uuid4())
         actual_user_id = u_info[0]
@@ -885,7 +885,7 @@ def manage_app_feedback():
         conn.commit()
         conn.close()
         return jsonify({
-            'message': 'Grazie! La tua valutazione del servizio Problem-Fix AI è stata registrata con successo.',
+            'message': 'Thank you! Your rating of the Problem-Fix AI service has been successfully recorded.',
             'feedbackId': fb_id,
             'serviceRating': service_rating,
             'aiAccuracyRating': ai_accuracy,
@@ -914,10 +914,10 @@ def get_dashboard(prof_id):
     conn.close()
     
     profile_info = {
-        'companyName': user_row[0] if user_row else 'Professionista', 'serviceType': user_row[1] if user_row else 'Generale',
+        'companyName': user_row[0] if user_row else 'Professional', 'serviceType': user_row[1] if user_row else 'General',
         'address': user_row[2] if user_row else '', 'phoneNumber': user_row[3] if user_row else '',
-        'zone': user_row[4] if (user_row and user_row[4]) else 'Milano Centro',
-        'city': user_row[5] if (user_row and user_row[5]) else 'Milano', 'username': user_row[6] if user_row else ''
+        'zone': user_row[4] if (user_row and user_row[4]) else 'Milan Center',
+        'city': user_row[5] if (user_row and user_row[5]) else 'Milan', 'username': user_row[6] if user_row else ''
     }
     
     score_data = calculate_reliability_score(prof_id)
@@ -1723,8 +1723,8 @@ def get_user_profile_summary(user_id):
     int_rows = cursor.fetchall()
 
     st_category_map = {
-        'plumber': 'Idraulica', 'electrician': 'Elettricità', 'gardener': 'Giardinaggio',
-        'mason': 'Muratura', 'tv_technician': 'Antenna & TV', 'carpenter': 'Fabbro', 'painter': 'Tinteggiatura'
+        'plumber': 'Plumbing', 'electrician': 'Electrical', 'gardener': 'Gardening',
+        'mason': 'Masonry', 'tv_technician': 'TV & Antenna', 'carpenter': 'Locksmith', 'painter': 'Painting'
     }
 
     user_ratings = []
