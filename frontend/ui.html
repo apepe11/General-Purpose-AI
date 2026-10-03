@@ -95,9 +95,9 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-orange-400 mb-1 uppercase tracking-wider"><i class="fa-solid fa-map-pin mr-1"></i> Area Operativa Pilota</label>
+                                <label class="block text-xs font-semibold text-orange-400 mb-1 uppercase tracking-wider"><i class="fa-solid fa-map-pin mr-1"></i> Pilot Operating Area</label>
                                 <select id="reg-zone-pro" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-orange-500">
-                                    <option value="Milano Centro" selected>Milano Centro (Pilota)</option>
+                                    <option value="Milano Centro" selected>Milano Centro (Pilot)</option>
                                     <option value="Milano Nord">Milano Nord</option>
                                     <option value="Milano Sud">Milano Sud</option>
                                     <option value="Milano Est">Milano Est</option>
@@ -106,7 +106,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Città Base</label>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Base City</label>
                             <input type="text" id="reg-city-pro" value="Milano" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:ring-2 focus:ring-orange-500">
                         </div>
                     </div>
@@ -184,7 +184,7 @@
                     <!-- HOMEOWNER SPECIFIC FIELDS -->
                     <div id="prof-homeowner-fields" class="space-y-4">
                         <div class="flex items-center gap-2 text-sm font-semibold text-slate-200 border-b border-slate-800 pb-2">
-                            <i class="fa-solid fa-id-card text-orange-500"></i> Anagraphics & Residence
+                            <i class="fa-solid fa-id-card text-orange-500"></i> Personal Info & Residence
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
@@ -215,10 +215,10 @@
                     <!-- PROFESSIONAL SPECIFIC FIELDS -->
                     <div id="prof-professional-fields" class="space-y-4">
                         <div class="flex items-center gap-2 text-sm font-semibold text-slate-200 border-b border-slate-800 pb-2">
-                            <i class="fa-solid fa-briefcase text-orange-500"></i> Informazioni Ditta & Specializzazione
+                            <i class="fa-solid fa-briefcase text-orange-500"></i> Company Info & Specialization
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Ragione Sociale / Nome Ditta</label>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Company Name / Business Name</label>
                             <input type="text" id="prof-company" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all" placeholder="Mario Impianti Termoidraulici">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -233,19 +233,19 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Specializzazione Primaria</label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Primary Specialization</label>
                                 <select id="prof-service-type" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all">
-                                    <option value="plumber">Idraulica & Riscaldamento (Plumber)</option>
-                                    <option value="electrician">Impianti Elettrici (Electrician)</option>
-                                    <option value="gardener">Giardinaggio & Verde (Gardener)</option>
-                                    <option value="mason">Muratura & Edilizia (Mason)</option>
+                                    <option value="plumber">Plumbing & Heating (Plumber)</option>
+                                    <option value="electrician">Electrical Systems (Electrician)</option>
+                                    <option value="gardener">Gardening & Landscaping (Gardener)</option>
+                                    <option value="mason">Masonry & Construction (Mason)</option>
                                     <option value="tv_technician">Antenna & Smart TV (TV Tech)</option>
-                                    <option value="carpenter">Fabbro & Serramenti (Carpenter)</option>
-                                    <option value="painter">Tinteggiatura & Cartongesso (Painter)</option>
+                                    <option value="carpenter">Locksmith & Joinery (Carpenter)</option>
+                                    <option value="painter">Painting & Drywall (Painter)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Indirizzo Sede / Officina</label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Office / Workshop Address</label>
                                 <input type="text" id="prof-indirizzo-pro" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all" placeholder="Via Brera 14, Milano">
                             </div>
                         </div>
@@ -254,15 +254,15 @@
                     <!-- GEOGRAPHIC DETAILS (COMMON) -->
                     <div class="space-y-4">
                         <div class="flex items-center gap-2 text-sm font-semibold text-slate-200 border-b border-slate-800 pb-2">
-                            <i class="fa-solid fa-map-location-dot text-orange-500"></i> Area Pilota di Competenza
+                            <i class="fa-solid fa-map-location-dot text-orange-500"></i> Pilot Area of Competence
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Zona Pilota</label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Pilot Area</label>
                                 <input type="text" id="prof-zone" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all" value="Milano Centro">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Città</label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">City</label>
                                 <input type="text" id="prof-city" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all" value="Milano">
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                     <!-- ACCOUNT & CREDENTIALS (COMMON) -->
                     <div class="space-y-4">
                         <div class="flex items-center gap-2 text-sm font-semibold text-slate-200 border-b border-slate-800 pb-2">
-                            <i class="fa-solid fa-shield-halved text-orange-500"></i> Credenziali & Accesso
+                            <i class="fa-solid fa-shield-halved text-orange-500"></i> Credentials & Access
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
@@ -282,11 +282,11 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nuova Password <span class="text-[10px] text-slate-500 font-normal lowercase">(opzionale)</span></label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Password <span class="text-[10px] text-slate-500 font-normal lowercase">(optional)</span></label>
                                 <input type="password" id="prof-password" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all placeholder:text-slate-600" placeholder="••••••••">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Conferma Nuova Password</label>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm New Password</label>
                                 <input type="password" id="prof-password-confirm" class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-orange-500 text-white text-sm outline-none transition-all placeholder:text-slate-600" placeholder="••••••••">
                             </div>
                         </div>
@@ -295,14 +295,14 @@
                     <!-- ACTION BUTTONS -->
                     <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <button type="button" id="delete-account-btn" class="w-full sm:w-auto px-4 py-2.5 bg-red-600/10 hover:bg-red-600/20 text-red-400 hover:text-red-300 border border-red-500/20 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-trash-can"></i> Elimina Account
+                            <i class="fa-solid fa-trash-can"></i> Delete Account
                         </button>
                         <div class="flex items-center gap-3 w-full sm:w-auto">
                             <button type="button" onclick="document.getElementById('profile-modal').classList.add('hidden')" class="flex-1 sm:flex-none px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-colors">
-                                Annulla
+                                Cancel
                             </button>
                             <button type="submit" id="save-profile-btn" class="flex-1 sm:flex-none px-6 py-2.5 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs rounded-xl shadow-[0_0_15px_rgba(234,88,12,0.4)] transition-all flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-floppy-disk"></i> Salva Modifiche
+                                <i class="fa-solid fa-floppy-disk"></i> Save Changes
                             </button>
                         </div>
                     </div>
@@ -352,34 +352,34 @@
         </div>
     </div>
 
-    <!-- RATING MODAL (Valutazione Intervento Tecnico e Servizio Applicazione - Solo Utenti) -->
+    <!-- RATING MODAL (Technical Intervention and Application Service Rating - Users Only) -->
     <div id="rating-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[80] p-4 backdrop-blur-sm">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg p-6 relative max-h-[92vh] overflow-y-auto">
             <button id="close-rating-btn" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div class="text-center mb-4">
                 <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 mb-2">
-                    <i class="fa-solid fa-user-check"></i> Riservato ai Clienti / Utenti
+                    <i class="fa-solid fa-user-check"></i> Reserved for Customers / Users
                 </span>
-                <h2 class="text-xl font-bold text-white">Valuta Intervento &amp; Servizio App</h2>
+                <h2 class="text-xl font-bold text-white">Rate Intervention &amp; App Service</h2>
                 <p id="rating-target-name" class="text-orange-400 text-sm font-semibold mt-0.5"></p>
-                <p class="text-xs text-slate-400 mt-1">Valuta da 1 a 5 stelle l'operato del professionista e il servizio proposto dall'applicazione Problem-Fix AI.</p>
+                <p class="text-xs text-slate-400 mt-1">Rate from 1 to 5 stars the professional's work and the service offered by the Problem-Fix AI application.</p>
             </div>
 
-            <!-- SEZIONE 1: VALUTAZIONE INTERVENTO DEL PROFESSIONISTA -->
+            <!-- SECTION 1: PROFESSIONAL'S TECHNICAL INTERVENTION RATING -->
             <div class="border-t border-slate-800/80 pt-3 mb-3">
                 <div class="flex items-center gap-2 mb-2.5">
                     <span class="w-5 h-5 rounded-md bg-orange-500/20 text-orange-400 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-wrench"></i>
                     </span>
-                    <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">1. Valutazione Intervento Tecnico</span>
+                    <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">1. Technical Intervention Rating</span>
                 </div>
 
-                <!-- Metrica 1: Qualità della Riparazione (60%) -->
+                <!-- Metric 1: Repair Quality (60%) -->
                 <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 mb-2.5">
                     <div class="flex justify-between items-center mb-1.5">
                         <div>
-                            <span class="text-sm font-semibold text-white block">Qualità della Riparazione</span>
-                            <span class="text-[11px] text-slate-400">Risoluzione del guasto & conformità tecnica (Peso: 60%)</span>
+                            <span class="text-sm font-semibold text-white block">Repair Quality</span>
+                            <span class="text-[11px] text-slate-400">Fault resolution & technical compliance (Weight: 60%)</span>
                         </div>
                         <span id="quality-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">5.0 ★</span>
                     </div>
@@ -392,12 +392,12 @@
                     </div>
                 </div>
 
-                <!-- Metrica 2: Puntualità (40%) -->
+                <!-- Metric 2: Punctuality (40%) -->
                 <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 mb-2.5">
                     <div class="flex justify-between items-center mb-1.5">
                         <div>
-                            <span class="text-sm font-semibold text-white block">Puntualità &amp; Rispetto SLA</span>
-                            <span class="text-[11px] text-slate-400">Arrivo entro i tempi concordati nell'Area Pilota (Peso: 40%)</span>
+                            <span class="text-sm font-semibold text-white block">Punctuality &amp; SLA Compliance</span>
+                            <span class="text-[11px] text-slate-400">Arrival within agreed times in the Pilot Area (Weight: 40%)</span>
                         </div>
                         <span id="punctuality-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">5.0 ★</span>
                     </div>
@@ -410,11 +410,11 @@
                     </div>
                 </div>
 
-                <!-- Formula Live Preview Tecnico -->
+                <!-- Technician Live Formula Preview -->
                 <div class="bg-gradient-to-r from-orange-950/40 to-slate-900 border border-orange-500/30 rounded-xl p-2.5 flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider block">Reliability Score Tecnico</span>
-                        <span class="text-[10px] text-slate-400 font-mono">(Qualità × 0.6) + (Puntualità × 0.4)</span>
+                        <span class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider block">Technician Reliability Score</span>
+                        <span class="text-[10px] text-slate-400 font-mono">(Quality × 0.6) + (Punctuality × 0.4)</span>
                     </div>
                     <div class="text-right">
                         <span id="live-calc-score" class="text-xl font-bold text-orange-400">5.0</span>
@@ -423,20 +423,20 @@
                 </div>
             </div>
 
-            <!-- SEZIONE 2: VALUTAZIONE SERVIZIO APPLICAZIONE -->
+            <!-- SECTION 2: APPLICATION SERVICE RATING -->
             <div class="border-t border-slate-800/80 pt-3 mb-3">
                 <div class="flex items-center gap-2 mb-2.5">
                     <span class="w-5 h-5 rounded-md bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-microchip"></i>
                     </span>
-                    <span class="text-xs font-bold text-purple-300 uppercase tracking-wider">2. Valutazione Servizio App Problem-Fix AI</span>
+                    <span class="text-xs font-bold text-purple-300 uppercase tracking-wider">2. Problem-Fix AI App Service Rating</span>
                 </div>
 
                 <div class="bg-purple-950/20 border border-purple-500/30 rounded-xl p-3.5 mb-1.5">
                     <div class="flex justify-between items-center mb-1.5">
                         <div>
-                            <span class="text-sm font-semibold text-white block">Servizio &amp; Esperienza Applicazione</span>
-                            <span class="text-[11px] text-slate-400">Accuratezza diagnosi AI, raccomandazione ricambi &amp; facilità d'uso</span>
+                            <span class="text-sm font-semibold text-white block">Service &amp; Application Experience</span>
+                            <span class="text-[11px] text-slate-400">AI diagnosis accuracy, spare parts recommendation &amp; ease of use</span>
                         </div>
                         <span id="app-service-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">5.0 ★</span>
                     </div>
@@ -448,42 +448,42 @@
                         <i class="fa-solid fa-star cursor-pointer transition-colors text-purple-400" data-value="5"></i>
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-500 px-2 mt-1">
-                        <span>1★ Insufficiente</span>
-                        <span>3★ Buono</span>
-                        <span>5★ Eccellente</span>
+                        <span>1★ Insufficient</span>
+                        <span>3★ Good</span>
+                        <span>5★ Excellent</span>
                     </div>
                 </div>
             </div>
             
-            <textarea id="rating-desc" rows="2" placeholder="Note facoltative sull'intervento e sul servizio dell'app..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-orange-500 text-white mb-3 resize-none text-xs"></textarea>
+            <textarea id="rating-desc" rows="2" placeholder="Optional notes on the intervention and app service..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-orange-500 text-white mb-3 resize-none text-xs"></textarea>
             
             <button id="submit-rating-btn" class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-lg shadow-[0_0_15px_rgba(234,88,12,0.3)] transition-all text-sm flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check"></i> Conferma Valutazioni (Intervento &amp; App)
+                <i class="fa-solid fa-check"></i> Confirm Ratings (Intervention &amp; App)
             </button>
             <p class="text-[10px] text-center text-slate-500 mt-2 flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-lock text-slate-600"></i> Funzione di valutazione riservata esclusivamente agli utenti clienti (Homeowner).
+                <i class="fa-solid fa-lock text-slate-600"></i> Rating function reserved exclusively for customer users (Homeowner).
             </p>
         </div>
     </div>
 
-    <!-- STANDALONE APP FEEDBACK MODAL (Valutazione Diretta Servizio Applicazione) -->
+    <!-- STANDALONE APP FEEDBACK MODAL (Direct Application Service Rating) -->
     <div id="app-feedback-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[80] p-4 backdrop-blur-sm">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg p-6 relative max-h-[92vh] overflow-y-auto">
             <button id="close-app-feedback-btn" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div class="text-center mb-4">
                 <span class="px-2.5 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/20 rounded-full text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 mb-2">
-                    <i class="fa-solid fa-sparkles text-amber-300"></i> Esperienza &amp; Servizio Piattaforma
+                    <i class="fa-solid fa-sparkles text-amber-300"></i> Experience &amp; Platform Service
                 </span>
-                <h2 class="text-xl font-bold text-white">Valuta il Servizio di Problem-Fix AI</h2>
-                <p class="text-xs text-slate-400 mt-1">Dicci come valuti l'assistenza, l'accuratezza della diagnosi AI e la velocità del servizio.</p>
+                <h2 class="text-xl font-bold text-white">Rate the Problem-Fix AI Service</h2>
+                <p class="text-xs text-slate-400 mt-1">Tell us how you rate the support, AI diagnosis accuracy, and service speed.</p>
             </div>
 
-            <!-- Metrica 1: Servizio Globale App (1-5) -->
+            <!-- Metric 1: Global App Service (1-5) -->
             <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 mb-2.5">
                 <div class="flex justify-between items-center mb-1.5">
                     <div>
-                        <span class="text-sm font-semibold text-white block">Servizio Globale dell'Applicazione</span>
-                        <span class="text-[11px] text-slate-400">Esperienza generale, trasparenza e utilità complessiva</span>
+                        <span class="text-sm font-semibold text-white block">Global Application Service</span>
+                        <span class="text-[11px] text-slate-400">General experience, transparency, and overall usefulness</span>
                     </div>
                     <span id="app-standalone-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">5.0 ★</span>
                 </div>
@@ -496,12 +496,12 @@
                 </div>
             </div>
 
-            <!-- Metrica 2: Accuratezza Diagnosi AI (1-5) -->
+            <!-- Metric 2: AI Diagnosis Accuracy (1-5) -->
             <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 mb-2.5">
                 <div class="flex justify-between items-center mb-1.5">
                     <div>
-                        <span class="text-sm font-semibold text-white block">Accuratezza Diagnosi AI &amp; Ricambi</span>
-                        <span class="text-[11px] text-slate-400">Precisione identificazione del problema e parti di ricambio</span>
+                        <span class="text-sm font-semibold text-white block">AI Diagnosis &amp; Spare Parts Accuracy</span>
+                        <span class="text-[11px] text-slate-400">Precision in identifying the problem and replacement parts</span>
                     </div>
                     <span id="ai-acc-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">5.0 ★</span>
                 </div>
@@ -514,12 +514,12 @@
                 </div>
             </div>
 
-            <!-- Metrica 3: Facilità d'Uso & Velocità (1-5) -->
+            <!-- Metric 3: Ease of Use & Speed (1-5) -->
             <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 mb-3">
                 <div class="flex justify-between items-center mb-1.5">
                     <div>
-                        <span class="text-sm font-semibold text-white block">Facilità d'Uso &amp; Velocità</span>
-                        <span class="text-[11px] text-slate-400">Intuitività dell'interfaccia e rapidità prenotazione tecnici</span>
+                        <span class="text-sm font-semibold text-white block">Ease of Use &amp; Speed</span>
+                        <span class="text-[11px] text-slate-400">Interface intuitiveness and rapid technician booking</span>
                     </div>
                     <span id="ease-score-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">5.0 ★</span>
                 </div>
@@ -532,18 +532,18 @@
                 </div>
             </div>
 
-            <textarea id="app-feedback-text" rows="3" placeholder="Scrivi un commento o suggerimento per migliorare l'app Problem-Fix AI..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 text-white mb-3 resize-none text-xs"></textarea>
+            <textarea id="app-feedback-text" rows="3" placeholder="Write a comment or suggestion to improve the Problem-Fix AI app..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 text-white mb-3 resize-none text-xs"></textarea>
 
             <button id="submit-app-feedback-btn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-lg shadow-lg shadow-purple-950/50 transition-all text-sm flex items-center justify-center gap-2">
-                <i class="fa-solid fa-paper-plane"></i> Invia Valutazione Servizio App
+                <i class="fa-solid fa-paper-plane"></i> Submit App Service Rating
             </button>
             <p class="text-[10px] text-center text-slate-500 mt-2 flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-lock text-slate-600"></i> Riservato agli utenti registrati (Homeowner).
+                <i class="fa-solid fa-lock text-slate-600"></i> Reserved for registered users (Homeowner).
             </p>
         </div>
     </div>
 
-    <!-- USER TICKETS MODAL (Tabella Ordini e Ticket dell'Utente) -->
+    <!-- USER TICKETS MODAL (User Orders and Tickets Table) -->
     <div id="user-tickets-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[70] p-4 backdrop-blur-sm">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col relative overflow-hidden">
             <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-950/70">
@@ -553,17 +553,17 @@
                     </span>
                     <div>
                         <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                            I Miei Ticket & Ordini di Lavoro
+                            My Tickets & Work Orders
                         </h2>
-                        <p class="text-xs text-slate-400">Tracciamento in tempo reale dei ticket qualificati via AI e sincronizzati con il catalogo jobs.json</p>
+                        <p class="text-xs text-slate-400">Real-time tracking of AI-qualified tickets synchronized with the jobs.json catalog</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <button id="modal-new-ticket-btn" class="px-3.5 py-1.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition-all active:scale-95">
-                        <i class="fa-solid fa-plus-circle"></i> Nuovo Ticket
+                        <i class="fa-solid fa-plus-circle"></i> New Ticket
                     </button>
                     <button id="refresh-user-tickets-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
-                        <i class="fa-solid fa-arrows-rotate"></i> Aggiorna
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
                     </button>
                     <button id="close-user-tickets-btn" class="text-slate-500 hover:text-white transition-colors p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
@@ -572,10 +572,10 @@
             <div class="flex-1 p-6 overflow-y-auto">
                 <div id="user-tickets-empty" class="hidden h-full flex flex-col items-center justify-center text-slate-500 py-12">
                     <i class="fa-solid fa-inbox text-5xl mb-3 text-slate-700"></i>
-                    <p class="text-base font-medium text-slate-400">Nessun ticket registrato</p>
-                    <p class="text-xs text-slate-500 mt-1 max-w-sm text-center">Descrivi un problema nella chat di Problem-Fix AI per generare una diagnosi tecnica e confermare il tuo primo ticket.</p>
+                    <p class="text-base font-medium text-slate-400">No tickets registered</p>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm text-center">Describe a problem in the Problem-Fix AI chat to generate a technical diagnosis and confirm your first ticket.</p>
                     <button onclick="document.getElementById('new-ticket-btn').click()" class="mt-4 px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-plus-circle"></i> Apri Nuovo Ticket
+                        <i class="fa-solid fa-plus-circle"></i> Open New Ticket
                     </button>
                 </div>
 
@@ -583,18 +583,18 @@
                     <table class="w-full text-left text-xs border-collapse">
                         <thead class="bg-slate-950/80 text-slate-400 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-800">
                             <tr>
-                                <th class="p-3.5">ID / Data</th>
-                                <th class="p-3.5">Categoria & Job Associato</th>
-                                <th class="p-3.5">Diagnosi Tecnica</th>
-                                <th class="p-3.5">Ricambi & Attrezzi</th>
-                                <th class="p-3.5">Urgenza</th>
-                                <th class="p-3.5">Stato</th>
-                                <th class="p-3.5">Professionista</th>
-                                <th class="p-3.5 text-right">Azione</th>
+                                <th class="p-3.5">ID / Date</th>
+                                <th class="p-3.5">Category & Associated Job</th>
+                                <th class="p-3.5">Technical Diagnosis</th>
+                                <th class="p-3.5">Parts & Tools</th>
+                                <th class="p-3.5">Urgency</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Professional</th>
+                                <th class="p-3.5 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody id="user-tickets-table-body" class="divide-y divide-slate-800/80 font-sans text-slate-200">
-                            <!-- Popolato dinamicamente da loadUserTickets() -->
+                            <!-- Populated dynamically by loadUserTickets() -->
                         </tbody>
                     </table>
                 </div>
@@ -615,14 +615,14 @@
             </div>
             <div id="pros-content-search" class="flex-1 flex flex-col p-6 overflow-hidden">
                 <select id="pros-filter" class="w-full max-w-md bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 outline-none mb-4">
-                    <option value="">All Services (Tutti i Servizi)</option>
-                    <option value="plumber">Plumber (Idraulico)</option>
-                    <option value="electrician">Electrician (Elettricista)</option>
-                    <option value="gardener">Gardener (Giardiniere & Verde)</option>
-                    <option value="mason">Mason (Muratore & Edilizia)</option>
-                    <option value="tv_technician">TV & Antenna (Tecnico TV)</option>
-                    <option value="carpenter">Carpenter & Smith (Fabbro/Falegname)</option>
-                    <option value="painter">Painter (Imbianchino)</option>
+                    <option value="">All Services (All Services)</option>
+                    <option value="plumber">Plumber (Plumber)</option>
+                    <option value="electrician">Electrician (Electrician)</option>
+                    <option value="gardener">Gardener (Gardener & Landscaping)</option>
+                    <option value="mason">Mason (Mason & Construction)</option>
+                    <option value="tv_technician">TV & Antenna (TV Tech)</option>
+                    <option value="carpenter">Carpenter & Smith (Locksmith/Joiner)</option>
+                    <option value="painter">Painter (Painter)</option>
                 </select>
                 <div id="pros-list" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
@@ -641,43 +641,43 @@
                         <i class="fa-solid fa-clock"></i>
                     </span>
                     <div>
-                        <h2 class="text-xl font-bold text-white">Configura Orari di Lavoro</h2>
-                        <p class="text-xs text-slate-400">Definisci i giorni attivi e le fasce orarie in cui accetti interventi</p>
+                        <h2 class="text-xl font-bold text-white">Configure Working Hours</h2>
+                        <p class="text-xs text-slate-400">Define active days and time slots when you accept interventions</p>
                     </div>
                 </div>
                 <button type="button" id="close-working-hours-btn" class="text-slate-500 hover:text-white transition-colors p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="p-6 space-y-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Giorni Lavorativi Attivi</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Active Working Days</label>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="working-days-checkboxes">
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Mon" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Lunedì</span>
+                            <input type="checkbox" value="Mon" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Monday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Tue" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Martedì</span>
+                            <input type="checkbox" value="Tue" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Tuesday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Wed" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Mercoledì</span>
+                            <input type="checkbox" value="Wed" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Wednesday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Thu" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Giovedì</span>
+                            <input type="checkbox" value="Thu" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Thursday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Fri" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Venerdì</span>
+                            <input type="checkbox" value="Fri" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Friday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Sat" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Sabato</span>
+                            <input type="checkbox" value="Sat" class="accent-orange-500 rounded" checked> <span class="text-slate-200">Saturday</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-lg cursor-pointer hover:bg-slate-800 border border-slate-700/60">
-                            <input type="checkbox" value="Sun" class="accent-orange-500 rounded"> <span class="text-slate-200">Domenica</span>
+                            <input type="checkbox" value="Sun" class="accent-orange-500 rounded"> <span class="text-slate-200">Sunday</span>
                         </label>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Inizio Giornata</label>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Day Start</label>
                         <select id="wh-start-hour" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="07:00">07:00</option>
                             <option value="08:00" selected>08:00</option>
@@ -686,7 +686,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Fine Giornata</label>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Day End</label>
                         <select id="wh-end-hour" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="16:00">16:00</option>
                             <option value="17:00">17:00</option>
@@ -698,18 +698,18 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Durata Singolo Slot Intervento</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Single Intervention Slot Duration</label>
                     <select id="wh-slot-duration" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500">
-                        <option value="1">1 Ora (Fasce orarie brevi)</option>
-                        <option value="2" selected>2 Ore (Consigliato per diagnosi e riparazione)</option>
-                        <option value="3">3 Ore (Interventi complessi)</option>
+                        <option value="1">1 Hour (Short time slots)</option>
+                        <option value="2" selected>2 Hours (Recommended for diagnosis and repair)</option>
+                        <option value="3">3 Hours (Complex interventions)</option>
                     </select>
                 </div>
             </div>
             <div class="p-6 border-t border-slate-800 bg-slate-950/50 flex justify-end gap-3">
-                <button type="button" id="cancel-working-hours-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Annulla</button>
+                <button type="button" id="cancel-working-hours-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Cancel</button>
                 <button type="button" id="save-working-hours-btn" class="px-5 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-check"></i> Salva Impostazioni
+                    <i class="fa-solid fa-check"></i> Save Settings
                 </button>
             </div>
         </div>
@@ -724,8 +724,8 @@
                         <i class="fa-solid fa-calendar-check"></i>
                     </span>
                     <div>
-                        <h2 class="text-xl font-bold text-white">Prenota Intervento a Domicilio</h2>
-                        <p id="booking-pro-name" class="text-xs text-orange-400 font-semibold">Tecnico Selezionato</p>
+                        <h2 class="text-xl font-bold text-white">Book Home Intervention</h2>
+                        <p id="booking-pro-name" class="text-xs text-orange-400 font-semibold">Selected Professional</p>
                     </div>
                 </div>
                 <button type="button" id="close-booking-modal-btn" class="text-slate-500 hover:text-white transition-colors p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -736,49 +736,49 @@
 
                 <!-- Date Picker -->
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">1. Seleziona la Data Desiderata</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">1. Select Desired Date</label>
                     <input type="date" id="booking-date-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
                 <!-- Available Slots -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Seleziona Fascia Oraria Disponibile</label>
-                        <span id="booking-slots-loading" class="hidden text-[11px] text-orange-400 animate-pulse"><i class="fa-solid fa-spinner animate-spin"></i> Caricamento orari...</span>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Select Available Time Slot</label>
+                        <span id="booking-slots-loading" class="hidden text-[11px] text-orange-400 animate-pulse"><i class="fa-solid fa-spinner animate-spin"></i> Loading times...</span>
                     </div>
                     <div id="booking-slots-grid" class="grid grid-cols-2 gap-2.5">
                         <!-- Populated dynamically via JS -->
                     </div>
                     <p id="booking-no-slots-msg" class="hidden text-xs text-amber-400/90 mt-2 bg-amber-950/30 p-2.5 rounded-lg border border-amber-500/20">
-                        Nessun orario libero trovato per questa data. Prova a selezionare un altro giorno.
+                        No available time slots found for this date. Try selecting another day.
                     </p>
                 </div>
 
                 <!-- Problem category & description -->
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">3. Descrizione del Guasto / Intervento</label>
-                    <textarea id="booking-problem-desc" rows="3" placeholder="Spiega brevemente il guasto (es. perdita rubinetto, caldaia in blocco, ecc.)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">3. Problem / Intervention Description</label>
+                    <textarea id="booking-problem-desc" rows="3" placeholder="Briefly explain the issue (e.g. leaking faucet, blocked boiler, etc.)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Livello Urgenza</label>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Urgency Level</label>
                         <select id="booking-urgency" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="standard">Standard (programmabile)</option>
-                            <option value="Emergenza < 2h">Emergenza rapida (&lt; 2h)</option>
+                            <option value="standard">Standard (programmable)</option>
+                            <option value="Emergenza < 2h">Rapid Emergency (&lt; 2h)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Note Logistiche (opzionale)</label>
-                        <input type="text" id="booking-notes" placeholder="Scala, piano, citofono..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Logistical Notes (optional)</label>
+                        <input type="text" id="booking-notes" placeholder="Stairs, floor, intercom..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
                 </div>
             </div>
 
             <div class="p-6 border-t border-slate-800 bg-slate-950/50 flex justify-end gap-3">
-                <button type="button" id="cancel-booking-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Annulla</button>
+                <button type="button" id="cancel-booking-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Cancel</button>
                 <button type="button" id="confirm-booking-btn" class="px-5 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-check-circle"></i> Conferma Prenotazione
+                    <i class="fa-solid fa-check-circle"></i> Confirm Booking
                 </button>
             </div>
         </div>
@@ -793,7 +793,7 @@
                         <i class="fa-solid fa-calendar-days"></i>
                     </span>
                     <div>
-                        <h2 class="text-xl font-bold text-white">Pianifica Orario Intervento</h2>
+                        <h2 class="text-xl font-bold text-white">Schedule Intervention Time</h2>
                         <p id="sched-modal-ticket-id" class="text-xs text-slate-400 font-mono">Ticket #...</p>
                     </div>
                 </div>
@@ -804,41 +804,41 @@
                 <input type="hidden" id="sched-modal-target-ticket-id">
                 <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400 font-medium">Cliente:</span>
+                        <span class="text-slate-400 font-medium">Customer:</span>
                         <strong id="sched-modal-client-name" class="text-white">Mario Rossi</strong>
                     </div>
                     <div class="text-xs">
-                        <span class="text-slate-400 font-medium">Diagnosi:</span>
-                        <p id="sched-modal-diagnosis" class="text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">Diagnosi tecnica...</p>
+                        <span class="text-slate-400 font-medium">Diagnosis:</span>
+                        <p id="sched-modal-diagnosis" class="text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">Technical diagnosis...</p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Data Intervento</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Intervention Date</label>
                     <input type="date" id="sched-modal-date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Fascia Oraria</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Time Slot</label>
                     <div id="sched-modal-slots-grid" class="grid grid-cols-2 gap-2.5">
                         <!-- Populated dynamically via JS -->
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Note Aggiuntive Appuntamento</label>
-                    <input type="text" id="sched-modal-notes" placeholder="Dettagli logistici, ricambi pronti..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Additional Appointment Notes</label>
+                    <input type="text" id="sched-modal-notes" placeholder="Logistical details, ready spare parts..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
             </div>
 
             <div class="p-6 border-t border-slate-800 bg-slate-950/50 flex justify-between items-center gap-3">
                 <button type="button" id="sched-modal-delete-btn" class="px-3.5 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-400 border border-red-500/20 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
-                    <i class="fa-solid fa-trash-can"></i> Rimuovi Orario
+                    <i class="fa-solid fa-trash-can"></i> Remove Time Slot
                 </button>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="sched-modal-cancel-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Annulla</button>
+                    <button type="button" id="sched-modal-cancel-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors">Cancel</button>
                     <button type="button" id="sched-modal-confirm-btn" class="px-5 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-check"></i> Salva Orario
+                        <i class="fa-solid fa-check"></i> Save Time Slot
                     </button>
                 </div>
             </div>
@@ -897,20 +897,20 @@
                                 <i class="fa-solid fa-user"></i>
                             </span>
                             <div class="flex flex-col">
-                                <span class="font-semibold text-white">Profilo</span>
-                                <span class="text-[11px] text-slate-400">Ticket e professionisti</span>
+                                <span class="font-semibold text-white">Profile</span>
+                                <span class="text-[11px] text-slate-400">Tickets and professionals</span>
                             </div>
                         </button>
                         <button id="open-user-tickets-btn" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700/80 flex items-center justify-between transition-colors">
                             <span class="flex items-center gap-3">
                                 <i class="fa-solid fa-clipboard-list text-slate-400 w-5 text-center"></i>
-                                <span>I miei Ticket</span>
+                                <span>My Tickets</span>
                             </span>
                             <span id="user-tickets-badge" class="px-2 py-0.5 text-xs bg-orange-600/30 text-orange-400 border border-orange-500/40 rounded-full font-bold">0</span>
                         </button>
                         <button id="open-profile-btn" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700/80 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-gear text-slate-400 w-5 text-center"></i>
-                            <span>Modifica Account</span>
+                            <span>Edit Account</span>
                         </button>
                         <button id="open-admin-panel-btn" class="hidden w-full text-left px-4 py-2 text-sm text-amber-400 hover:bg-slate-700/80 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-users-gear text-amber-500 w-5 text-center"></i>
@@ -1009,22 +1009,22 @@
                 <div>
                     <div class="flex items-center gap-3">
                         <h1 id="pro-dash-company-name" class="text-xl font-bold text-white tracking-tight">Pro Dashboard</h1>
-                        <span id="pro-dash-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Idraulica</span>
+                        <span id="pro-dash-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Plumbing</span>
                     </div>
                     <p id="pro-dash-city-label" class="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-                        <i class="fa-solid fa-location-dot text-orange-500"></i> Area Pilota: <strong class="text-slate-200">Milano Centro (CAP 20121)</strong>
+                        <i class="fa-solid fa-location-dot text-orange-500"></i> Pilot Area: <strong class="text-slate-200">Milano Centro (ZIP 20121)</strong>
                     </p>
                 </div>
             </div>
             <div class="flex items-center gap-3">
                 <button type="button" id="open-pro-schedule-page-btn" class="px-3.5 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-lg text-sm font-bold shadow-md shadow-orange-950/40 transition-all flex items-center gap-2 active:scale-95">
                     <i class="fa-solid fa-calendar-days text-amber-200"></i>
-                    <span>Orari &amp; Appuntamenti</span>
+                    <span>Hours &amp; Appointments</span>
                     <span id="pro-nav-appointments-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white ml-0.5">0</span>
                 </button>
-                <button id="pro-refresh-btn" title="Aggiorna dati" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg border border-slate-700 transition-colors flex items-center gap-2 text-sm font-medium">
+                <button id="pro-refresh-btn" title="Refresh data" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg border border-slate-700 transition-colors flex items-center gap-2 text-sm font-medium">
                     <i class="fa-solid fa-rotate"></i>
-                    <span class="hidden sm:inline">Aggiorna</span>
+                    <span class="hidden sm:inline">Refresh</span>
                 </button>
                 <button id="pro-logout-btn" class="px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 rounded-lg border border-red-500/30 transition-colors text-sm font-medium flex items-center gap-2">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -1035,7 +1035,7 @@
         
         <div class="max-w-6xl mx-auto w-full p-6 md:p-8 flex flex-col gap-8">
             
-            <!-- Sezione Separata Orari & Appuntamenti Banner Card -->
+            <!-- Separate Hours & Appointments Section Banner Card -->
             <div class="bg-gradient-to-r from-slate-900 via-orange-950/25 to-slate-900 border border-orange-500/40 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-orange-600/20 border border-orange-500/40 flex items-center justify-center text-orange-400 text-2xl shadow-inner flex-shrink-0">
@@ -1043,21 +1043,21 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2.5">
-                            <h4 class="text-base sm:text-lg font-bold text-white tracking-tight">Gestione Orari Lavorativi &amp; Calendario Appuntamenti</h4>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Sezione Dedicata</span>
+                            <h4 class="text-base sm:text-lg font-bold text-white tracking-tight">Working Hours Management &amp; Appointments Calendar</h4>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Dedicated Section</span>
                         </div>
                         <p class="text-xs text-slate-300 mt-1">
-                            Accedi alla nuova sezione dedicata per selezionare la disponibilità settimanale, configurare gli slot e consultare tutti gli appuntamenti presi con i clienti.
+                            Access the new dedicated section to select weekly availability, configure slots, and view all appointments booked with customers.
                         </p>
                     </div>
                 </div>
                 <button type="button" id="banner-open-schedule-page-btn" class="w-full md:w-auto px-5 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-orange-950/50 flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap">
-                    <span>Apri Sezione Orari &amp; Appuntamenti</span>
+                    <span>Open Hours &amp; Appointments Section</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
             </div>
             
-            <!-- Dynamic Reputation System (Metriche & Algoritmo) -->
+            <!-- Dynamic Reputation System (Metrics & Algorithm) -->
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2">
@@ -1065,7 +1065,7 @@
                         <h3 class="text-xl font-bold text-white">Dynamic Reputation System &amp; Ranking</h3>
                     </div>
                     <span id="dash-priority-status" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> Priorità Assegnazione: Massima (Top Rank)
+                        <i class="fa-solid fa-circle-check"></i> Assignment Priority: Maximum (Top Rank)
                     </span>
                 </div>
 
@@ -1076,7 +1076,7 @@
                             <i class="fa-solid fa-award"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-semibold text-orange-400 uppercase tracking-widest block mb-1">Indice di Affidabilità Complessivo</span>
+                            <span class="text-xs font-semibold text-orange-400 uppercase tracking-widest block mb-1">Overall Reliability Index</span>
                             <div class="flex items-baseline gap-3">
                                 <span id="dash-reliability-score" class="text-6xl font-black text-white tracking-tight">5.00</span>
                                 <div class="text-orange-500 text-2xl flex items-center gap-1">
@@ -1087,39 +1087,39 @@
                         </div>
                         <div class="mt-4 pt-4 border-t border-slate-700/60">
                             <p class="text-xs text-slate-300 font-mono bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800">
-                                <strong class="text-orange-400">Formula Algoritmo:</strong> Score = (Qualità × 0.6) + (Puntualità × 0.4) - Penalità Rifiuti
+                                <strong class="text-orange-400">Algorithm Formula:</strong> Score = (Quality × 0.6) + (Punctuality × 0.4) - Rejection Penalties
                             </p>
                         </div>
                     </div>
 
-                    <!-- Qualità Riparazione Card -->
+                    <!-- Repair Quality Card -->
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Qualità Lavoro</span>
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">PESO 60%</span>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Work Quality</span>
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">WEIGHT 60%</span>
                             </div>
                             <div class="flex items-baseline gap-2">
                                 <span id="dash-avg-quality" class="text-4xl font-bold text-white">5.0</span>
                                 <span class="text-amber-400 text-xl"><i class="fa-solid fa-star"></i></span>
                             </div>
                         </div>
-                        <p class="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800">Media recensioni clienti sulla perizia tecnica e risoluzione definitiva.</p>
+                        <p class="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800">Average customer reviews on technical expertise and final resolution.</p>
                     </div>
 
-                    <!-- Puntualità SLA Card -->
+                    <!-- SLA Punctuality Card -->
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Puntualità SLA</span>
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">PESO 40%</span>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">SLA Punctuality</span>
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">WEIGHT 40%</span>
                             </div>
                             <div class="flex items-baseline gap-2">
                                 <span id="dash-avg-punctuality" class="text-4xl font-bold text-white">5.0</span>
                                 <span class="text-amber-400 text-xl"><i class="fa-solid fa-clock"></i></span>
                             </div>
                         </div>
-                        <p class="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800">Rispetto della finestra temporale e tempi di risposta &lt; 5 min.</p>
+                        <p class="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800">Compliance with time window and response times &lt; 5 min.</p>
                     </div>
                 </div>
 
@@ -1131,8 +1131,8 @@
                                 <i class="fa-solid fa-triangle-exclamation"></i>
                             </div>
                             <div>
-                                <span class="text-xs text-slate-400 uppercase font-semibold">Penalità Rifiuti / Dry Runs</span>
-                                <div class="text-sm text-slate-200 font-medium">Ticket Rifiutati: <span id="dash-rejected-count" class="font-bold text-white">0</span></div>
+                                <span class="text-xs text-slate-400 uppercase font-semibold">Rejection Penalties / Dry Runs</span>
+                                <div class="text-sm text-slate-200 font-medium">Rejected Tickets: <span id="dash-rejected-count" class="font-bold text-white">0</span></div>
                             </div>
                         </div>
                         <span id="dash-penalty" class="text-lg font-mono font-bold text-emerald-400">-0.00 pts</span>
@@ -1144,8 +1144,8 @@
                                 <i class="fa-solid fa-wrench"></i>
                             </div>
                             <div>
-                                <span class="text-xs text-slate-400 uppercase font-semibold">Volume Lavori</span>
-                                <div class="text-sm text-slate-200 font-medium">Interventi Completati</div>
+                                <span class="text-xs text-slate-400 uppercase font-semibold">Job Volume</span>
+                                <div class="text-sm text-slate-200 font-medium">Completed Interventions</div>
                             </div>
                         </div>
                         <span id="dash-total-jobs" class="text-xl font-mono font-bold text-white">2</span>
@@ -1153,7 +1153,7 @@
                 </div>
             </div>
 
-            <!-- AGENDA & GESTIONE DISPONIBILITÀ ORARIA -->
+            <!-- AGENDA & HOURLY AVAILABILITY MANAGEMENT -->
             <div id="pro-agenda-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
                     <div>
@@ -1161,18 +1161,18 @@
                             <span class="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-lg border border-orange-500/30">
                                 <i class="fa-solid fa-calendar-days"></i>
                             </span>
-                            <h3 class="text-xl font-bold text-white tracking-tight">Agenda &amp; Gestione Orari di Lavoro</h3>
+                            <h3 class="text-xl font-bold text-white tracking-tight">Agenda &amp; Working Hours Management</h3>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">
-                            Visualizza orari liberi e occupati, blocca fasce per impegni personali o pianifica appuntamenti per i tuoi ticket.
+                            View free and occupied times, block slots for personal commitments, or schedule appointments for your tickets.
                         </p>
                     </div>
 
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <button type="button" id="open-working-hours-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-all flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-sliders text-orange-400"></i> Orari Lavorativi
+                            <i class="fa-solid fa-sliders text-orange-400"></i> Working Hours
                         </button>
-                        <button type="button" id="refresh-agenda-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5 shadow-sm" title="Ricarica Agenda">
+                        <button type="button" id="refresh-agenda-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition-all flex items-center gap-1.5 shadow-sm" title="Reload Agenda">
                             <i class="fa-solid fa-arrows-rotate"></i>
                         </button>
                     </div>
@@ -1191,14 +1191,14 @@
                             <i class="fa-solid fa-chevron-right"></i>
                         </button>
                         <button type="button" id="agenda-today-btn" class="px-3 py-2 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 border border-orange-500/30 rounded-lg text-xs font-bold transition-all">
-                            Oggi
+                            Today
                         </button>
                     </div>
 
                     <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                         <div class="flex items-center gap-2">
-                            <span id="agenda-day-name" class="text-sm font-bold text-white capitalize">Oggi</span>
-                            <span id="agenda-working-day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Lavorativo</span>
+                            <span id="agenda-day-name" class="text-sm font-bold text-white capitalize">Today</span>
+                            <span id="agenda-working-day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Working</span>
                         </div>
                     </div>
                 </div>
@@ -1207,7 +1207,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Totale Slot</span>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Total Slots</span>
                             <span id="agenda-total-slots" class="text-xl font-bold font-mono text-white mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-sm"><i class="fa-solid fa-clock"></i></span>
@@ -1215,7 +1215,7 @@
 
                     <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold block">Liberi</span>
+                            <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold block">Free</span>
                             <span id="agenda-free-slots" class="text-xl font-bold font-mono text-emerald-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/20"><i class="fa-solid fa-circle-check"></i></span>
@@ -1223,7 +1223,7 @@
 
                     <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold block">Prenotati</span>
+                            <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold block">Booked</span>
                             <span id="agenda-booked-slots" class="text-xl font-bold font-mono text-sky-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center text-sm border border-sky-500/20"><i class="fa-solid fa-calendar-check"></i></span>
@@ -1231,7 +1231,7 @@
 
                     <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold block">Bloccati / Pausa</span>
+                            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold block">Blocked / Break</span>
                             <span id="agenda-busy-slots" class="text-xl font-bold font-mono text-amber-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-sm border border-amber-500/20"><i class="fa-solid fa-lock"></i></span>
@@ -1250,11 +1250,11 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-clipboard-list text-orange-500 text-xl"></i>
-                            <h3 class="text-xl font-bold text-white">Ordini di Lavoro &amp; Triage Tecnico AI</h3>
-                            <span id="dash-ticket-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30">0 Attivi</span>
+                            <h3 class="text-xl font-bold text-white">Work Orders &amp; AI Technical Triage</h3>
+                            <span id="dash-ticket-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30">0 Active</span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">
-                            Diagnosi preliminare qualificata da Gemini AI con <strong>elenco ricambi consigliati</strong> per azzerare le uscite a vuoto (dry runs).
+                            Preliminary diagnosis qualified by Gemini AI with <strong>recommended spare parts list</strong> to eliminate empty trips (dry runs).
                         </p>
                     </div>
                 </div>
@@ -1269,7 +1269,7 @@
                 <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left text-orange-500 text-xl"></i>
-                        <h3 class="text-xl font-bold text-white">Storico Interventi &amp; Valutazioni Singole</h3>
+                        <h3 class="text-xl font-bold text-white">Intervention History &amp; Individual Ratings</h3>
                     </div>
                 </div>
                 <div id="dash-history-list" class="grid grid-cols-1 gap-4">
@@ -1290,29 +1290,29 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 class="text-xl font-bold text-white tracking-tight">Profilo Utente</h1>
-                        <span id="prof-page-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">Cliente Residenziale</span>
+                        <h1 class="text-xl font-bold text-white tracking-tight">User Profile</h1>
+                        <span id="prof-page-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">Residential Customer</span>
                     </div>
-                    <p class="text-xs text-slate-400">Ordini di lavoro in corso, archivio storico riparazioni e professionisti recenti</p>
+                    <p class="text-xs text-slate-400">Current work orders, repair history archive, and recent professionals</p>
                 </div>
             </div>
             <div class="flex items-center gap-2.5">
                 <button id="prof-page-rate-app-btn" onclick="openAppFeedbackModal()" class="px-3.5 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 shadow-sm">
                     <i class="fa-solid fa-star text-amber-400"></i>
-                    <span class="hidden sm:inline">Valuta Servizio App</span>
-                    <span class="sm:hidden">Valuta App</span>
+                    <span class="hidden sm:inline">Rate App Service</span>
+                    <span class="sm:hidden">Rate App</span>
                 </button>
                 <button id="prof-page-new-ticket-btn" class="px-3.5 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-bold shadow transition-all flex items-center gap-1.5 active:scale-95">
                     <i class="fa-solid fa-plus-circle"></i>
-                    <span class="hidden sm:inline">Nuovo Ticket</span>
+                    <span class="hidden sm:inline">New Ticket</span>
                 </button>
                 <button id="prof-page-edit-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-gear"></i>
-                    <span class="hidden sm:inline">Modifica Dati</span>
+                    <span class="hidden sm:inline">Edit Data</span>
                 </button>
                 <button id="close-ho-dashboard-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl border border-slate-700 transition-colors text-xs font-semibold flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-left"></i>
-                    <span>Torna alla Chat</span>
+                    <span>Back to Chat</span>
                 </button>
             </div>
         </div>
@@ -1347,7 +1347,7 @@
                                 </span>
                                 <span class="flex items-center gap-1.5">
                                     <i class="fa-solid fa-city text-orange-500"></i>
-                                    <span id="prof-page-zone-text">Area Pilota: Milano Centro</span>
+                                    <span id="prof-page-zone-text">Pilot Area: Milano Centro</span>
                                 </span>
                             </div>
                         </div>
@@ -1357,31 +1357,31 @@
                 <!-- 4 Quick KPI Summary Cards -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6 pt-6 border-t border-slate-800/80">
                     <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5">
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Ticket Attuali</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Current Tickets</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-kpi-current-tickets" class="text-2xl font-black text-amber-400 font-mono">0</span>
-                            <span class="text-[11px] text-slate-500">attivi</span>
+                            <span class="text-[11px] text-slate-500">active</span>
                         </div>
                     </div>
                     <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5">
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Ticket Vecchi / Storico</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Old Tickets / History</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-kpi-old-tickets" class="text-2xl font-black text-emerald-400 font-mono">0</span>
-                            <span class="text-[11px] text-slate-500">completati</span>
+                            <span class="text-[11px] text-slate-500">completed</span>
                         </div>
                     </div>
                     <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5">
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Professionisti Recenti</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Recent Professionals</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-kpi-recent-pros" class="text-2xl font-black text-sky-400 font-mono">0</span>
-                            <span class="text-[11px] text-slate-500">di fiducia</span>
+                            <span class="text-[11px] text-slate-500">trusted</span>
                         </div>
                     </div>
                     <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3.5">
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Valutazioni Rilasciate</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Ratings Given</span>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-kpi-avg-rating" class="text-2xl font-black text-orange-400 font-mono">5.0 ★</span>
-                            <span class="text-[11px] text-slate-500">media</span>
+                            <span class="text-[11px] text-slate-500">average</span>
                         </div>
                     </div>
                 </div>
@@ -1390,21 +1390,21 @@
             <!-- Tab Navigation Bar -->
             <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
                 <button type="button" id="tab-prof-all" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-orange-600 text-white shadow-sm flex items-center gap-2">
-                    <i class="fa-solid fa-layer-group"></i> Panoramica Completa
+                    <i class="fa-solid fa-layer-group"></i> Complete Overview
                 </button>
                 <button type="button" id="tab-prof-current" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2">
                     <i class="fa-solid fa-bolt text-amber-400"></i>
-                    <span>Ticket Attuali</span>
+                    <span>Current Tickets</span>
                     <span id="tab-badge-current" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">0</span>
                 </button>
                 <button type="button" id="tab-prof-old" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2">
                     <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
-                    <span>Ticket Vecchi & Storico</span>
+                    <span>Old Tickets & History</span>
                     <span id="tab-badge-old" class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">0</span>
                 </button>
                 <button type="button" id="tab-prof-pros" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2">
                     <i class="fa-solid fa-user-check text-sky-400"></i>
-                    <span>Professionisti Recenti</span>
+                    <span>Recent Professionals</span>
                     <span id="tab-badge-pros" class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">0</span>
                 </button>
             </div>
@@ -1417,21 +1417,21 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h4 class="text-sm font-bold text-white">Valuta il Servizio di Problem-Fix AI</h4>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30">Esclusivo Clienti</span>
+                            <h4 class="text-sm font-bold text-white">Rate the Problem-Fix AI Service</h4>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30">Customer Exclusive</span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">Come valuti la precisione della diagnosi AI, la ricerca ricambi e l'assistenza? Il tuo parere da 1 a 5 stelle ci aiuta a perfezionare la piattaforma.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">How do you rate the AI diagnosis accuracy, spare parts search, and support? Your 1 to 5 star opinion helps us improve the platform.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="openAppFeedbackModal()" class="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-950/50 transition-all flex items-center justify-center gap-2 active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-star text-amber-300"></i>
-                        <span>Lascia Valutazione Servizio App</span>
+                        <span>Leave App Service Rating</span>
                     </button>
                 </div>
             </div>
 
-            <!-- SECTION 1: TICKET ATTUALI -->
+            <!-- SECTION 1: CURRENT TICKETS -->
             <div id="section-current-tickets" class="space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -1439,11 +1439,11 @@
                             <i class="fa-solid fa-bolt"></i>
                         </span>
                         <div>
-                            <h3 class="text-lg font-bold text-white">Ticket Attuali (In Corso & In Attesa)</h3>
-                            <p class="text-xs text-slate-400">Ordini di lavoro aperti, qualificati da Problem-Fix AI con diagnosi e ricambi</p>
+                            <h3 class="text-lg font-bold text-white">Current Tickets (In Progress & Pending)</h3>
+                            <p class="text-xs text-slate-400">Open work orders qualified by Problem-Fix AI with diagnosis and spare parts</p>
                         </div>
                     </div>
-                    <span id="prof-current-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">0 Attivi</span>
+                    <span id="prof-current-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">0 Active</span>
                 </div>
 
                 <div id="prof-current-tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1451,7 +1451,7 @@
                 </div>
             </div>
 
-            <!-- SECTION 2: TICKET VECCHI & STORICO -->
+            <!-- SECTION 2: OLD TICKETS & HISTORY -->
             <div id="section-old-tickets" class="space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -1459,11 +1459,11 @@
                             <i class="fa-solid fa-clock-rotate-left"></i>
                         </span>
                         <div>
-                            <h3 class="text-lg font-bold text-white">Ticket Vecchi & Storico Riparazioni</h3>
-                            <p class="text-xs text-slate-400">Interventi conclusi con successo, perizia tecnica e valutazioni lasciate nel Reputation System</p>
+                            <h3 class="text-lg font-bold text-white">Old Tickets & Repair History</h3>
+                            <p class="text-xs text-slate-400">Successfully completed interventions, technical assessments, and ratings left in the Reputation System</p>
                         </div>
                     </div>
-                    <span id="prof-old-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">0 Conclusi</span>
+                    <span id="prof-old-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">0 Completed</span>
                 </div>
 
                 <div id="prof-old-tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1471,7 +1471,7 @@
                 </div>
             </div>
 
-            <!-- SECTION 3: PROFESSIONISTI RECENTI -->
+            <!-- SECTION 3: RECENT PROFESSIONALS -->
             <div id="section-recent-pros" class="space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -1479,11 +1479,11 @@
                             <i class="fa-solid fa-user-check"></i>
                         </span>
                         <div>
-                            <h3 class="text-lg font-bold text-white">Professionisti Recenti (I tuoi tecnici di fiducia)</h3>
-                            <p class="text-xs text-slate-400">Tecnici affiliati che sono intervenuti sui tuoi guasti o raccomandati nell'Area Pilota</p>
+                            <h3 class="text-lg font-bold text-white">Recent Professionals (Your trusted technicians)</h3>
+                            <p class="text-xs text-slate-400">Affiliated technicians who intervened on your breakdowns or were recommended in the Pilot Area</p>
                         </div>
                     </div>
-                    <span id="prof-pros-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30">0 Tecnici</span>
+                    <span id="prof-pros-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30">0 Technicians</span>
                 </div>
 
                 <div id="prof-recent-pros-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1494,7 +1494,7 @@
         </div>
     </div>
 
-    <!-- SEPARATE DEDICATED PAGE: GESTIONE ORARI LAVORATIVI & APPUNTAMENTI -->
+    <!-- SEPARATE DEDICATED PAGE: WORKING HOURS & APPOINTMENTS MANAGEMENT -->
     <div id="pro-schedule-page" class="hidden w-full h-full bg-[#020617] flex-col overflow-y-auto z-40 relative">
         <!-- Top Navigation -->
         <div class="h-20 border-b border-slate-800 flex items-center justify-between px-6 sm:px-8 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
@@ -1508,16 +1508,16 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 class="text-xl font-bold text-white tracking-tight">Gestione Orari Lavorativi &amp; Appuntamenti</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Professionista</span>
+                        <h1 class="text-xl font-bold text-white tracking-tight">Working Hours &amp; Appointments Management</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">Professional</span>
                     </div>
-                    <p class="text-xs text-slate-400">Configura la tua disponibilità oraria e consulta tutti gli appuntamenti fissati</p>
+                    <p class="text-xs text-slate-400">Configure your schedule availability and view all booked appointments</p>
                 </div>
             </div>
             <div class="flex items-center gap-2.5">
-                <button type="button" id="refresh-pro-schedule-page-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm" title="Aggiorna Dati">
+                <button type="button" id="refresh-pro-schedule-page-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm" title="Refresh Data">
                     <i class="fa-solid fa-rotate"></i>
-                    <span class="hidden sm:inline">Aggiorna</span>
+                    <span class="hidden sm:inline">Refresh</span>
                 </button>
                 <button type="button" id="pro-schedule-logout-btn" class="px-3.5 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 rounded-xl border border-red-500/30 text-xs font-semibold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -1531,33 +1531,33 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Giorni Lavorativi</span>
-                        <span id="page-kpi-working-days" class="text-lg font-bold text-white mt-1 block">Lun - Sab</span>
-                        <span class="text-[11px] text-emerald-400 font-medium">Attivi per prenotazioni</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Working Days</span>
+                        <span id="page-kpi-working-days" class="text-lg font-bold text-white mt-1 block">Mon - Sat</span>
+                        <span class="text-[11px] text-emerald-400 font-medium">Active for bookings</span>
                     </div>
                     <span class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-lg border border-orange-500/20"><i class="fa-solid fa-business-time"></i></span>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Fascia Oraria</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Time Slot</span>
                         <span id="page-kpi-daily-hours" class="text-lg font-bold text-white mt-1 block">08:00 - 18:00</span>
-                        <span id="page-kpi-slot-duration" class="text-[11px] text-amber-400 font-medium">Slot da 2 ore</span>
+                        <span id="page-kpi-slot-duration" class="text-[11px] text-amber-400 font-medium">2-hour slots</span>
                     </div>
                     <span class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg border border-amber-500/20"><i class="fa-solid fa-clock"></i></span>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-400 block">Appuntamenti Fissati</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-400 block">Booked Appointments</span>
                         <span id="page-kpi-total-appointments" class="text-2xl font-black font-mono text-sky-400 mt-1 block">0</span>
-                        <span id="page-kpi-upcoming-count" class="text-[11px] text-slate-400">0 in arrivo</span>
+                        <span id="page-kpi-upcoming-count" class="text-[11px] text-slate-400">0 upcoming</span>
                     </div>
                     <span class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg border border-sky-500/20"><i class="fa-solid fa-calendar-check"></i></span>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400 block">Slot Oggi</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400 block">Today's Slots</span>
                         <span id="page-kpi-today-free" class="text-2xl font-black font-mono text-emerald-400 mt-1 block">0</span>
-                        <span id="page-kpi-today-status" class="text-[11px] text-slate-400">liberi oggi</span>
+                        <span id="page-kpi-today-status" class="text-[11px] text-slate-400">free today</span>
                     </div>
                     <span class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg border border-emerald-500/20"><i class="fa-solid fa-calendar-day"></i></span>
                 </div>
@@ -1567,20 +1567,20 @@
             <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
                 <button type="button" id="tab-page-hours-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-orange-600 text-white shadow-md flex items-center gap-2">
                     <i class="fa-solid fa-sliders"></i>
-                    <span>1. Seleziona Orari Lavorativi</span>
+                    <span>1. Select Working Hours</span>
                 </button>
                 <button type="button" id="tab-page-calendar-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2">
                     <i class="fa-solid fa-calendar-days text-orange-400"></i>
-                    <span>2. Calendario Giornaliero &amp; Fasce</span>
+                    <span>2. Daily Calendar &amp; Slots</span>
                 </button>
                 <button type="button" id="tab-page-appointments-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center gap-2">
                     <i class="fa-solid fa-clipboard-list text-sky-400"></i>
-                    <span>3. Tutti gli Appuntamenti in Programma</span>
+                    <span>3. All Scheduled Appointments</span>
                     <span id="tab-badge-appointments-count" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30">0</span>
                 </button>
             </div>
 
-            <!-- PANE 1: SELEZIONE ORARI LAVORATIVI & DISPONIBILITÀ -->
+            <!-- PANE 1: WORKING HOURS SELECTION & AVAILABILITY -->
             <div id="pane-page-hours" class="space-y-6">
                 <!-- Info Banner -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -1589,81 +1589,81 @@
                             <i class="fa-solid fa-clock-rotate-left"></i>
                         </div>
                         <div>
-                            <h3 class="text-base font-bold text-white">Configura la tua disponibilità settimanale</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Scegli in quali giorni lavori, a che ora inizi e finisci, e quanto dura ogni appuntamento.</p>
+                            <h3 class="text-base font-bold text-white">Configure your weekly availability</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Choose which days you work, when you start and end, and how long each appointment lasts.</p>
                         </div>
                     </div>
                     <div id="page-hours-feedback" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 animate-pulse">
                         <i class="fa-solid fa-circle-check"></i>
-                        <span>Orari aggiornati con successo!</span>
+                        <span>Hours updated successfully!</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Config Form (2 Cols on Desktop) -->
                     <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-                        <!-- Giorni Lavorativi -->
+                        <!-- Working Days -->
                         <div>
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                 <label class="text-sm font-bold text-white flex items-center gap-2">
                                     <i class="fa-solid fa-calendar-week text-orange-500"></i>
-                                    Giorni Lavorativi Attivi
+                                    Active Working Days
                                 </label>
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <button type="button" id="preset-days-mon-fri" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">Lun-Ven</button>
-                                    <button type="button" id="preset-days-mon-sat" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">Lun-Sab</button>
-                                    <button type="button" id="preset-days-all" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">7 su 7</button>
+                                    <button type="button" id="preset-days-mon-fri" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">Mon-Fri</button>
+                                    <button type="button" id="preset-days-mon-sat" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">Mon-Sat</button>
+                                    <button type="button" id="preset-days-all" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-[11px] font-semibold border border-slate-700 transition-colors">7 / 7</button>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-400 mb-3.5">I clienti potranno prenotare solo nei giorni contrassegnati come attivi.</p>
+                            <p class="text-xs text-slate-400 mb-3.5">Customers will only be able to book on days marked as active.</p>
                             
                             <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Mon" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Lunedì</span>
-                                    <span class="text-[10px] text-slate-400">Lun</span>
+                                    <span class="text-xs font-bold text-white">Monday</span>
+                                    <span class="text-[10px] text-slate-400">Mon</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Tue" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Martedì</span>
-                                    <span class="text-[10px] text-slate-400">Mar</span>
+                                    <span class="text-xs font-bold text-white">Tuesday</span>
+                                    <span class="text-[10px] text-slate-400">Tue</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Wed" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Mercoledì</span>
-                                    <span class="text-[10px] text-slate-400">Mer</span>
+                                    <span class="text-xs font-bold text-white">Wednesday</span>
+                                    <span class="text-[10px] text-slate-400">Wed</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Thu" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Giovedì</span>
-                                    <span class="text-[10px] text-slate-400">Gio</span>
+                                    <span class="text-xs font-bold text-white">Thursday</span>
+                                    <span class="text-[10px] text-slate-400">Thu</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Fri" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Venerdì</span>
-                                    <span class="text-[10px] text-slate-400">Ven</span>
+                                    <span class="text-xs font-bold text-white">Friday</span>
+                                    <span class="text-[10px] text-slate-400">Fri</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Sat" checked class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Sabato</span>
-                                    <span class="text-[10px] text-slate-400">Sab</span>
+                                    <span class="text-xs font-bold text-white">Saturday</span>
+                                    <span class="text-[10px] text-slate-400">Sat</span>
                                 </label>
                                 <label class="flex flex-col items-center justify-center p-3 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all text-center has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10 select-none">
                                     <input type="checkbox" name="page-work-day" value="Sun" class="accent-orange-500 mb-1.5">
-                                    <span class="text-xs font-bold text-white">Domenica</span>
-                                    <span class="text-[10px] text-slate-400">Dom</span>
+                                    <span class="text-xs font-bold text-white">Sunday</span>
+                                    <span class="text-[10px] text-slate-400">Sun</span>
                                 </label>
                             </div>
                         </div>
 
-                        <!-- Orari di Servizio (Inizio e Fine) -->
+                        <!-- Service Hours (Start and End) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
                             <div>
                                 <label for="page-start-hour-select" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                    <i class="fa-solid fa-hourglass-start text-orange-500 mr-1.5"></i> Ora Inizio Lavorativa
+                                    <i class="fa-solid fa-hourglass-start text-orange-500 mr-1.5"></i> Working Start Time
                                 </label>
                                 <select id="page-start-hour-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-orange-500 font-semibold cursor-pointer">
-                                    <option value="06:00">06:00 (Mattina presto)</option>
+                                    <option value="06:00">06:00 (Early morning)</option>
                                     <option value="07:00">07:00</option>
                                     <option value="08:00" selected>08:00 (Standard)</option>
                                     <option value="09:00">09:00</option>
@@ -1672,46 +1672,46 @@
                             </div>
                             <div>
                                 <label for="page-end-hour-select" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                    <i class="fa-solid fa-hourglass-end text-orange-500 mr-1.5"></i> Ora Fine Lavorativa
+                                    <i class="fa-solid fa-hourglass-end text-orange-500 mr-1.5"></i> Working End Time
                                 </label>
                                 <select id="page-end-hour-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-orange-500 font-semibold cursor-pointer">
                                     <option value="16:00">16:00</option>
                                     <option value="17:00">17:00</option>
                                     <option value="18:00" selected>18:00 (Standard)</option>
                                     <option value="19:00">19:00</option>
-                                    <option value="20:00">20:00 (Esteso)</option>
+                                    <option value="20:00">20:00 (Extended)</option>
                                     <option value="21:00">21:00</option>
                                     <option value="22:00">22:00</option>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Durata Slot Intervento -->
+                        <!-- Intervention Slot Duration -->
                         <div class="pt-4 border-t border-slate-800">
                             <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                <i class="fa-solid fa-stopwatch text-orange-500 mr-1.5"></i> Durata Stimata per Singolo Intervento
+                                <i class="fa-solid fa-stopwatch text-orange-500 mr-1.5"></i> Estimated Duration per Single Intervention
                             </label>
-                            <p class="text-xs text-slate-400 mb-3">Determina la durata di ciascuna fascia oraria generata e prenotabile dai clienti.</p>
+                            <p class="text-xs text-slate-400 mb-3">Determines the duration of each time slot generated and bookable by customers.</p>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <label class="flex items-center gap-3 p-3.5 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10">
                                     <input type="radio" name="page-slot-duration-radio" value="1" class="accent-orange-500">
                                     <div>
-                                        <span class="text-sm font-bold text-white block">1 Ora</span>
-                                        <span class="text-[11px] text-slate-400">Interventi rapidi e verifiche</span>
+                                        <span class="text-sm font-bold text-white block">1 Hour</span>
+                                        <span class="text-[11px] text-slate-400">Quick interventions and checks</span>
                                     </div>
                                 </label>
                                 <label class="flex items-center gap-3 p-3.5 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10">
                                     <input type="radio" name="page-slot-duration-radio" value="2" checked class="accent-orange-500">
                                     <div>
-                                        <span class="text-sm font-bold text-white block">2 Ore</span>
-                                        <span class="text-[11px] text-slate-400">Consigliato per riparazioni</span>
+                                        <span class="text-sm font-bold text-white block">2 Hours</span>
+                                        <span class="text-[11px] text-slate-400">Recommended for repairs</span>
                                     </div>
                                 </label>
                                 <label class="flex items-center gap-3 p-3.5 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-orange-500/50 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-600/10">
                                     <input type="radio" name="page-slot-duration-radio" value="3" class="accent-orange-500">
                                     <div>
-                                        <span class="text-sm font-bold text-white block">3 Ore</span>
-                                        <span class="text-[11px] text-slate-400">Interventi complessi / impianti</span>
+                                        <span class="text-sm font-bold text-white block">3 Hours</span>
+                                        <span class="text-[11px] text-slate-400">Complex interventions / systems</span>
                                     </div>
                                 </label>
                             </div>
@@ -1719,10 +1719,10 @@
 
                         <!-- Action Button -->
                         <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
-                            <span class="text-xs text-slate-400">Le modifiche si applicano immediatamente al calendario e alle prenotazioni.</span>
+                            <span class="text-xs text-slate-400">Changes apply immediately to the calendar and bookings.</span>
                             <button type="button" id="page-save-hours-btn" class="px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-950/50 flex items-center gap-2 active:scale-95 transition-all">
                                 <i class="fa-solid fa-floppy-disk"></i>
-                                <span>Salva Orari Lavorativi</span>
+                                <span>Save Working Hours</span>
                             </button>
                         </div>
                     </div>
@@ -1735,30 +1735,30 @@
                                     <i class="fa-solid fa-chart-pie"></i>
                                 </span>
                                 <div>
-                                    <h4 class="text-sm font-bold text-white">Anteprima della Configurazione</h4>
-                                    <p class="text-[11px] text-slate-400">Capacità operativa calcolata in tempo reale</p>
+                                    <h4 class="text-sm font-bold text-white">Configuration Preview</h4>
+                                    <p class="text-[11px] text-slate-400">Operating capacity calculated in real time</p>
                                 </div>
                             </div>
 
                             <div class="mt-5 space-y-3.5">
                                 <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5">
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Capacità Giornaliera</span>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Daily Capacity</span>
                                     <div class="flex items-baseline gap-2 mt-0.5">
                                         <span id="preview-slots-count" class="text-2xl font-bold font-mono text-orange-400">5</span>
-                                        <span class="text-xs text-slate-400">interventi max al giorno</span>
+                                        <span class="text-xs text-slate-400">max interventions per day</span>
                                     </div>
                                 </div>
                                 <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5">
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Ore Settimanali Lavorative</span>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Weekly Working Hours</span>
                                     <div class="flex items-baseline gap-2 mt-0.5">
                                         <span id="preview-weekly-hours" class="text-2xl font-bold font-mono text-emerald-400">60</span>
-                                        <span class="text-xs text-slate-400">ore stimate</span>
+                                        <span class="text-xs text-slate-400">estimated hours</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mt-5">
-                                <span class="text-xs font-bold text-slate-300 block mb-2.5">Fasce orarie generate per i clienti:</span>
+                                <span class="text-xs font-bold text-slate-300 block mb-2.5">Generated time slots for customers:</span>
                                 <div id="preview-slots-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                                     <!-- Dynamic chips -->
                                 </div>
@@ -1767,37 +1767,37 @@
 
                         <div class="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/20 text-xs text-orange-300 flex items-start gap-2.5">
                             <i class="fa-solid fa-lightbulb mt-0.5 flex-shrink-0 text-amber-400"></i>
-                            <span>I clienti vedranno esattamente queste fasce quando prenoteranno un appuntamento con te.</span>
+                            <span>Customers will see these exact time slots when booking an appointment with you.</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- PANE 2: CALENDARIO GIORNALIERO & FASCE -->
+            <!-- PANE 2: DAILY CALENDAR & SLOTS -->
             <div id="pane-page-calendar" class="hidden space-y-6">
                 <!-- Data Navigator -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-2.5 w-full md:w-auto justify-between sm:justify-start">
                         <button type="button" id="page-cal-prev-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5">
                             <i class="fa-solid fa-chevron-left"></i>
-                            <span class="hidden sm:inline">Precedente</span>
+                            <span class="hidden sm:inline">Previous</span>
                         </button>
                         <input type="date" id="page-cal-date-input" class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-white text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer">
                         <button type="button" id="page-cal-next-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5">
-                            <span class="hidden sm:inline">Successivo</span>
+                            <span class="hidden sm:inline">Next</span>
                             <i class="fa-solid fa-chevron-right"></i>
                         </button>
                         <button type="button" id="page-cal-today-btn" class="px-3.5 py-2 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 border border-orange-500/30 rounded-xl text-xs font-bold transition-all">
-                            Oggi
+                            Today
                         </button>
                         <button type="button" id="page-cal-tomorrow-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition-all">
-                            Domani
+                            Tomorrow
                         </button>
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <span id="page-cal-day-label" class="text-sm font-bold text-white capitalize">Oggi</span>
-                        <span id="page-cal-working-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Giorno Lavorativo</span>
+                        <span id="page-cal-day-label" class="text-sm font-bold text-white capitalize">Today</span>
+                        <span id="page-cal-working-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Working Day</span>
                     </div>
                 </div>
 
@@ -1805,28 +1805,28 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Fasce Totali</span>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Total Slots</span>
                             <span id="page-cal-stat-total" class="text-xl font-bold font-mono text-white mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center text-sm"><i class="fa-solid fa-clock"></i></span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold block">Disponibili (Liberi)</span>
+                            <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold block">Available (Free)</span>
                             <span id="page-cal-stat-free" class="text-xl font-bold font-mono text-emerald-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/20"><i class="fa-solid fa-circle-check"></i></span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold block">Appuntamenti Fissati</span>
+                            <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold block">Booked Appointments</span>
                             <span id="page-cal-stat-booked" class="text-xl font-bold font-mono text-sky-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center text-sm border border-sky-500/20"><i class="fa-solid fa-calendar-check"></i></span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold block">Pause / Bloccati</span>
+                            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold block">Breaks / Blocked</span>
                             <span id="page-cal-stat-busy" class="text-xl font-bold font-mono text-amber-400 mt-0.5 block">0</span>
                         </div>
                         <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-sm border border-amber-500/20"><i class="fa-solid fa-lock"></i></span>
@@ -1839,20 +1839,20 @@
                 </div>
             </div>
 
-            <!-- PANE 3: ELENCO TUTTI GLI APPUNTAMENTI IN PROGRAMMA -->
+            <!-- PANE 3: ALL SCHEDULED APPOINTMENTS LIST -->
             <div id="pane-page-appointments" class="hidden space-y-6">
                 <!-- Search & Filters Bar -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
                     <div class="relative w-full md:w-80">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                        <input type="text" id="page-apt-search" placeholder="Cerca per cliente, indirizzo o guasto..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white outline-none focus:border-orange-500 transition-colors">
+                        <input type="text" id="page-apt-search" placeholder="Search by customer, address, or issue..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white outline-none focus:border-orange-500 transition-colors">
                     </div>
 
                     <div class="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 sm:pb-0">
-                        <button type="button" id="apt-filter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-orange-600 text-white shadow-sm whitespace-nowrap">Tutti</button>
-                        <button type="button" id="apt-filter-today" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Oggi</button>
-                        <button type="button" id="apt-filter-upcoming" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Prossimi</button>
-                        <button type="button" id="apt-filter-past" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Passati / Conclusi</button>
+                        <button type="button" id="apt-filter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-orange-600 text-white shadow-sm whitespace-nowrap">All</button>
+                        <button type="button" id="apt-filter-today" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Today</button>
+                        <button type="button" id="apt-filter-upcoming" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Upcoming</button>
+                        <button type="button" id="apt-filter-past" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Past / Completed</button>
                     </div>
                 </div>
 
