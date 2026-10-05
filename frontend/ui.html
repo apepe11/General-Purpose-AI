@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="./style.css">
 </head>
-<body class="h-screen w-full overflow-hidden flex">
+<body class="h-screen w-full overflow-y-auto flex">
 
     <!-- LANDING PAGE -->
-    <div id="landing-page" class="w-full h-full flex flex-col items-center justify-center bg-[#020617] z-50 absolute inset-0 transition-opacity duration-300">
+    <div id="landing-page" class="w-full h-full flex flex-col items-center overflow-y-auto bg-[#020617] z-50 absolute inset-0 transition-opacity duration-300 py-20">
         <div class="text-center max-w-lg px-6">
             <div class="flex items-center justify-center gap-3 mb-6 text-orange-600">
                 <i class="fa-solid fa-toolbox text-5xl"></i>
@@ -25,6 +25,58 @@
                 </button>
             </div>
         </div>
+
+        <!-- PURPOSE SECTION -->
+        <div class="mt-24 max-w-5xl px-6 w-full flex flex-col items-center">
+            <h2 class="text-3xl font-bold text-center text-white mb-12">Designed for Everyone</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <!-- Homeowners Card -->
+                <div class="bg-orange-900/10 border border-orange-500/20 p-8 rounded-3xl backdrop-blur-sm hover:border-orange-500/40 transition-all group">
+                    <div class="w-14 h-14 bg-orange-600/20 text-orange-500 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-house"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">For Homeowners</h3>
+                    <ul class="space-y-4 text-slate-300 text-left">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">AI Diagnosis:</strong> Quickly identify house problems using our smart AI assistant.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">Smart Suggestions:</strong> Get precise recommendations for required spare parts to eliminate "dry runs".</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">Local Experts:</strong> Connect with reliable professionals in the Pilot Area instantly.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Professionals Card -->
+                <div class="bg-orange-900/10 border border-orange-500/20 p-8 rounded-3xl backdrop-blur-sm hover:border-orange-500/40 transition-all group">
+                    <div class="w-14 h-14 bg-orange-600/20 text-orange-500 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-tools"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">For Professionals</h3>
+                    <ul class="space-y-4 text-slate-300 text-left">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">Reliability Score:</strong> Build trust with a transparent, AI-driven scoring system based on quality and punctuality.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">Qualified Tickets:</strong> Receive tickets already diagnosed by AI for faster, more precise interventions.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-orange-500 mt-1"></i>
+                            <span><strong class="text-white">Full Control:</strong> Easily manage your operational hours and availability.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- AUTH MODAL -->
