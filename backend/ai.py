@@ -203,7 +203,7 @@ def build_system_instruction(jobs_catalog_text):
         "3. EXPLICITLY ASK FOR TICKET CONFIRMATION:\n"
         "- In the body of the response, explain the technical diagnosis, mention the type of job matched from the catalog and the parts ready for the job.\n"
         "- Conclude by EXPLICITLY ASKING THE USER TO CONFIRM THE TICKET: invite them to check the data in the Ticket Sheet appearing below and to press the 'Confirm Ticket' button to register it in their dashboard and forward it to the verified professionals of the Pilot Area.\n\n"
-        "Style Rules: Always respond in English, with technical authority, clarity and empathy."
+        "Style Rules: Respond in the same language used by the user, with technical authority, clarity and empathy."
     )
 
 _client = None
