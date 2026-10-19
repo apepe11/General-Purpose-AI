@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import uuid
 import json
 import hashlib
@@ -168,6 +169,10 @@ def init_db():
         cursor.execute("ALTER TABLE tickets ADD COLUMN scheduled_date TEXT")
     if 'scheduled_slot' not in t_cols:
         cursor.execute("ALTER TABLE tickets ADD COLUMN scheduled_slot TEXT")
+    if 'lead_fee' not in t_cols:
+        cursor.execute("ALTER TABLE tickets ADD COLUMN lead_fee REAL DEFAULT 8.0")
+    if 'fee_tier' not in t_cols:
+        cursor.execute("ALTER TABLE tickets ADD COLUMN fee_tier TEXT DEFAULT 'blended_standard'")
 
     # Nuova tabella per gli orari e disponibilità lavorativa dei professionisti
     cursor.execute('''
@@ -306,6 +311,275 @@ def init_db():
     conn.close()
     init_jobs_file()
 
+# ==============================================================================
+# REMUNERAZIONE B2B & VALUE-BASED PRICING
+# 4.2 Giustificazione dei Parametri (domanda classica del Prof. Bonaccorsi)
+# ==============================================================================
+BONACCORSI_PARAMETERS = {
+    'section': '4.2 Giustificazione dei Parametri (domanda classica del Prof. Bonaccorsi)',
+    'annualTicketsPerFamily': 8,
+    'potentialRange': '7 - 10 ticket/anno per famiglia attiva',
+    'selectedAverage': '8 ticket/anno (media conservativa ponderata)',
+    'blendedLeadFee': 8.0,  # € per ticket accettato
+    'annualRevenuePerActiveFamily': 64.0,  # 8 ticket/anno * 8 € = 64 €
+    'pricingModel': 'Value-Based Pricing',
+    'marketSizing': {
+        'revenueFormula': 'Market Size = (Numero di Famiglie) × (Ticket annui per Famiglia) × (Ricavo medio per Ticket)',
+        'tam': {
+            'scope': 'TAM (Total Addressable Market – Mondo)',
+            'households': 2000000000,
+            'ticketsPerFamily': 8,
+            'blendedFee': 8.0,
+            'totalEuros': 128000000000.0,
+            'formatted': '128.000.000.000 € (128 miliardi di €)',
+            'rationale': 'Riflette la scalabilità globale dell\'architettura Cloud/LLM su 2 miliardi di famiglie.'
+        },
+        'sam': {
+            'scope': 'SAM (Serviceable Available Market – Italia)',
+            'households': 25000000,
+            'ticketsPerFamily': 8,
+            'blendedFee': 8.0,
+            'totalEuros': 1600000000.0,
+            'formatted': '1.600.000.000 € (1,6 miliardi di €)',
+            'rationale': 'Calcolato sui 25 milioni di nuclei familiari italiani censiti dall\'ISTAT.'
+        },
+        'som': {
+            'scope': 'SOM (Serviceable Obtainable Market – Città pilota Milano e Napoli, 3 anni)',
+            'strategy': 'Strategia dual-city per testare due aree metropolitane ad altissima densità abitativa ma socio-economicamente differenziate.',
+            'milanoHouseholds': 750000,
+            'napoliHouseholds': 380000,
+            'totalPilotHouseholds': 1130000,
+            'penetrationRateYear3': 0.0212,
+            'penetrationRatePercent': '2,12% (~2,1%)',
+            'activeFamiliesYear3': 24000,
+            'ticketsPerFamily': 8,
+            'blendedFee': 8.0,
+            'totalEuros': 1536000.0,
+            'formatted': '1.536.000 € (~1,54 milioni di € di ricavi annui ricorrenti)',
+            'rationale': 'Assumendo un tasso ultra-conservativo del 2,12% su 1.130.000 famiglie si ottiene una base attiva di 24.000 famiglie raggiungibili al 3° anno.'
+        }
+    },
+    'tiers': {
+        'emergencyHighValue': {
+            'name': 'Ticket di emergenza ad alto valore',
+            'fee': 15.0,
+            'scope': 'Idraulica / Elettricità urgente, guasti critici immediati',
+            'rationale': 'Alto valore aggiunto generato dall\'intervento immediato e dall\'abbattimento dei dry runs',
+            'demandEstimate': '4 ticket/anno (2 guasti idraulici + 2 riparazioni elettriche)'
+        },
+        'ordinaryMicrotask': {
+            'name': 'Micro-task ordinari e manutenzione stagionale',
+            'fee': 4.0,
+            'scope': 'Giardinaggio, piccoli lavori, controlli ordinari',
+            'rationale': 'Fee ridotta a 4 € per proteggere i margini più stretti del lavoratore',
+            'demandEstimate': '5 ticket/anno (minimo 3 giardinaggio estivo + 2 controllo caldaia/climatizzazione)'
+        }
+    },
+    'demandBreakdown': [
+        {
+            'tier': 'Manutenzione stagionale e ordinaria',
+            'annualTickets': 5,
+            'fee': 4.0,
+            'subcategories': [
+                {'name': 'Giardinaggio', 'tickets': 3, 'note': 'Minimo 3 ticket nella stagione estiva (sfalcio, siepi, irrigazione)'},
+                {'name': 'Controllo caldaia / climatizzazione', 'tickets': 2, 'note': '2 ticket/anno (check pre-inverno caldaia + sanificazione estiva clima)'}
+            ],
+            'feeType': 'Fee ridotta (4 €) per proteggere i margini più stretti del lavoratore'
+        },
+        {
+            'tier': 'Interventi tecnici e di emergenza',
+            'annualTickets': 4,
+            'fee': 15.0,
+            'subcategories': [
+                {'name': 'Guasti idraulici', 'tickets': 2, 'note': '2 ticket/anno (perdite tubature, valvole di sicurezza, sifoni, collettori)'},
+                {'name': 'Riparazioni elettriche', 'tickets': 2, 'note': '2 ticket/anno (scatto salvavita, prese, corto circuiti, quadri)'}
+            ],
+            'feeType': 'Fee premium (15 €) per interventi urgenti ad alto valore'
+        }
+    ],
+    'leanValidation': {
+        'funnelSteps': [
+            {'step': 1, 'name': 'Analisi NLP quantitativa su recensioni esistenti', 'description': 'Scraping di centinaia di recensioni negative dei competitor per mappare le frustrazioni degli utenti.'},
+            {'step': 2, 'name': 'Interviste esplorative', 'description': 'Target 10 professionisti e 30 proprietari; soglia di successo: almeno il 30% conferma la rilevanza del problema.'},
+            {'step': 3, 'name': 'Survey (questionari)', 'description': 'Target 50 professionisti e 150 proprietari; soglia di successo: almeno il 30% conferma problema e interesse.'},
+            {'step': 4, 'name': 'Pre-sale Website (smoke test)', 'description': 'Landing page con breve demo. Target: 300 visite in 8 settimane; soglia: Conversion Rate ≥ 2% (almeno 6 contatti).'},
+            {'step': 5, 'name': 'Pilot Project (MVP reale collegato via API)', 'description': 'Testato da 8 professionisti per 8 settimane; soglia: retention di almeno 5 professionisti su 8 (62,5%).'}
+        ],
+        'criticalHypotheses': [
+            {
+                'id': 'H1',
+                'name': 'B2B Acquisition via Subsidy',
+                'assumption': 'Offrire il "primo mese gratuito" abbatte la frizione tecnologica per imbarcare gli artigiani in un\'area geofenced.',
+                'kpi': 'Conversion Rate della campagna locale di onboarding',
+                'decisionRule': '< 5%: Rigettata; ≥ 5%: Validata (basso CAC)'
+            },
+            {
+                'id': 'H2',
+                'name': 'Critical Mass & SLA Enforcement',
+                'assumption': 'Concentrare i professionisti in un singolo codice postale (geofencing) crea abbastanza liquidità per garantire risposte rapide.',
+                'kpi': 'Fill Rate (% ticket accettati) e Time-to-Match (tempo di accettazione)',
+                'decisionRule': 'Fill Rate < 70% o Time-to-Match > 15 min: Rigettata (manca densità); 80% dei ticket accettati in < 5 min: Validata -> si espande al CAP adiacente'
+            },
+            {
+                'id': 'H3',
+                'name': 'Retention & Willingness to Pay',
+                'assumption': 'Finito il mese gratis, gli artigiani riconoscono il valore dello Zero Dry Runs e pagano la fee (testata a 10 € per gli interventi tecnici).',
+                'kpi': 'Churn Rate a 30 giorni e Free-to-Paid Conversion',
+                'decisionRule': 'Churn > 50%: Rigettata; Conversione a paganti > 60%: modello di monetizzazione validato'
+            }
+        ]
+    },
+    'riskManagementPreMortem': [
+        {
+            'riskId': '6.1',
+            'title': 'Rischio AI di Sicurezza e Responsabilità Legale (Misclassification)',
+            'cause': 'L\'AI classifica una fuga di gas o un principio d\'incendio elettrico come manutenzione ordinaria.',
+            'earlyWarning': 'Feedback utenti su guasti pericolosi schedulati in ritardo.',
+            'mitigation': 'Hardcoded Safety Rejection: filtro deterministico su parole chiave critiche (gas, fumo, scintille) che blocca lo scheduling e ordina all\'utente di chiamare subito il 112 / 115.'
+        },
+        {
+            'riskId': '6.2',
+            'title': 'Violazioni Privacy e GDPR',
+            'cause': 'Gestione impropria di dati biometrici (voce) e indirizzi di casa geolocalizzati.',
+            'earlyWarning': 'Contestazioni o richieste di cancellazione dati.',
+            'mitigation': 'Data Minimization & Ephemeral Storage: anonimizzazione dei payload inviati alle API di Gemini e cancellazione dei file audio subito dopo la sessione attiva di triage.'
+        },
+        {
+            'riskId': '6.3',
+            'title': 'Liquidity Failure (mancanza di massa critica)',
+            'cause': 'Fallimento nel chicken-and-egg problem a Milano e Napoli.',
+            'earlyWarning': 'Fill rate < 70% o Time-to-Match > 15 minuti nelle ore di punta.',
+            'mitigation': 'Supply Hacking: stop temporaneo al marketing B2C e accordi B2B diretti con agenzie di facility management per imbarcare blocchi di 10-15 tecnici alla volta sussidiando i primi interventi.'
+        },
+        {
+            'riskId': '6.4',
+            'title': 'Platform Leakage / Disintermediazione (rischio stile TaskRabbit)',
+            'cause': 'Cliente e artigiano si accordano privatamente dopo il primo intervento per evitare la fee.',
+            'earlyWarning': 'Alto volume di nuovi utenti ma 0% di utenti ricorrenti a 12 mesi.',
+            'mitigation': 'Garanzia Digitale AI e Home Health Report (libretto sanitario della casa) validi solo se la transazione è conclusa in piattaforma; penalità Rejection Penalty (-0,20) su Reliability Score per il professionista.'
+        },
+        {
+            'riskId': '6.5',
+            'title': 'Professional Churn (resistenza alla fee per ticket)',
+            'cause': 'Gli artigiani trovano la commissione sul singolo ticket troppo fastidiosa dopo la prova gratuita.',
+            'earlyWarning': 'Free-to-Paid conversion < 10% al termine dei 30 giorni promozionali.',
+            'mitigation': 'SaaS Subscription Pivot: passaggio a un abbonamento fisso mensile (19 €/mese per lead ordinari illimitati), mantenendo la fee variabile solo sulle emergenze urgenti.'
+        }
+    ],
+    'unitEconomics': {
+        'variableCostUnit': '< 0,05 € per ticket (token inferenza Gemini Flash + archiviazione jobs.json)',
+        'revenuePerTicket': '8,00 € (blended lead fee)',
+        'contributionMarginRatio': '> 99%',
+        'fixedCostCoverage': 'Quasi tutti gli 8 € coprono costi fissi (team e marketing), consentendo di raggiungere il Break-Even molto prima delle 24.000 famiglie del 3° anno.'
+    },
+    'trickQuestionsBonaccorsi': [
+        {
+            'question': '1. Perché nella sezione 4.3.2 parlate di fee media di 8 €, mentre nell\'Ipotesi 3 e nella Disintermediazione parlate di 10 €?',
+            'answer': '10 € è il prezzo puntuale fissato per il test pilota (MVP) sugli interventi tecnici standard per testare la Willingness to Pay degli artigiani. Nel Capitolo 4, modellando TAM/SAM/SOM sull\'intero anno, abbiamo incluso anche i servizi stagionali a basso margine (giardinaggio o manutenzione ordinaria a 4 €) insieme alle urgenze (15 €). La media ponderata (blended fee) su 8 interventi annui scende quindi prudenzialmente a 8 € per ticket.'
+        },
+        {
+            'question': '2. Come fate a impedire che cliente e idraulico si scambino il numero di cellulare e non usino più la vostra app?',
+            'answer': 'È il rischio classico di Disintermediation o Platform Leakage. Lo mitighiamo su entrambi i lati: lato B2C il servizio è gratuito e rilasciamo la Garanzia Digitale sull\'intervento e l\'Home Health Report (libretto sanitario della casa) solo se il ticket viene chiuso in piattaforma. Lato B2B l\'artigiano subisce la Rejection Penalty (-0,20 sul Reliability Score) perdendo visibilità nel dispatching locale, ed è già previsto il piano di fallback con SaaS flat da 19 €/mese.'
+        },
+        {
+            'question': '3. Qual è la vostra struttura dei costi e come difendete la marginalità se le chiamate alle API di Gemini aumentano?',
+            'answer': 'Abbiamo lavorato sull\'architettura dei dati (Cap. 7.2): Token-Optimized Job Storage (jsons/jobs.json) minificato su riga singola con chiavi condensate di 1-4 lettere e senza valori nulli. Questo abbatte i token di input per inferenza, mantenendo il costo variabile unitario (v) inferiore a 0,05 € a fronte di un ricavo medio (p) di 8 € (Contribution Margin > 99%).'
+        }
+    ],
+    'supplySideIncentive': {
+        'name': '1° Mese Gratuito',
+        'status': 'Attivo (Area Pilota Milano Centro)',
+        'description': 'Zero commissioni di piattaforma per i tecnici affiliati nel primo mese per favorire l\'onboarding della supply-side'
+    }
+}
+
+# -------------------------------------------------------------
+# HARDCODED SAFETY REJECTION (Capitolo 6.1 del Dossier)
+# Filtro deterministico per prevenire misclassificazione ed emergenze letali
+# -------------------------------------------------------------
+SAFETY_HAZARD_REGEX = re.compile(
+    r'\b(gas|fuga(?:\s+di)?\s+gas|odore\s+di\s+gas|puzza\s+di\s+gas|fumo|fumi|scintill[aei]|incendi[oe]|fiamm[ae]|esplosion[ei]|scoppio|bruciato|scintille)\b',
+    re.IGNORECASE
+)
+
+def check_safety_hazard(text):
+    """
+    Rileva deterministamente parole chiave di grave rischio vitale (gas, fumo, scintille, incendio).
+    Mitigazione tecnica Sez. 6.1 (Pre-Mortem Risk Management).
+    """
+    if not text or not isinstance(text, str):
+        return False, []
+    matches = SAFETY_HAZARD_REGEX.findall(text)
+    if matches:
+        unique_matches = list(set(m.lower() for m in matches))
+        return True, unique_matches
+    return False, []
+
+
+def calculate_ticket_lead_fee(category, urgency='', diagnosis=''):
+    """
+    Calcola la Lead Fee B2B applicando il Value-Based Pricing (Parametri Prof. Bonaccorsi):
+    - I ticket di emergenza ad alto valore (idraulica/elettricità urgente) pagano una fee premium di 15 €.
+    - I micro-task ordinari (giardinaggio, piccoli lavori) pagano una fee ridotta di 4 € per proteggere i margini del lavoratore.
+    - La media ponderata (blended lead fee) è di 8 € per ticket accettato (pari a 64 € di ricavo annuo per famiglia attiva con 8 ticket/anno).
+    """
+    cat = (category or '').lower().strip()
+    urg = (urgency or '').lower().strip()
+    diag = (diagnosis or '').lower().strip()
+
+    is_emergency = ('emerg' in urg) or ('alta' in urg) or ('2h' in urg) or ('urgent' in urg)
+    is_high_value_category = any(c in cat for c in ['idraul', 'plumb', 'elettr', 'electr', 'fabbro', 'locksmith', 'riscald', 'caldaia', 'heating'])
+    is_ordinary_microtask = any(c in cat for c in ['giardin', 'garden', 'murat', 'mason', 'pittur', 'paint', 'imbianc', 'antenna', 'tv'])
+
+    if (is_high_value_category and (is_emergency or 'perdita' in diag or 'corto' in diag or 'blocco' in diag or 'caldaia' in diag or 'guasto' in diag)) or (is_emergency and not is_ordinary_microtask):
+        return {
+            'fee': 15.0,
+            'tier': 'emergency_high_value',
+            'tierName': 'Emergenza & Alto Valore (15 €)',
+            'shortTier': 'Emergenza',
+            'description': 'Ticket ad alto valore tecnico (idraulica / elettricità urgente)',
+            'promoApplies': True,
+            'isPromoActive': True,
+            'netFeePromo': 0.0
+        }
+    elif is_ordinary_microtask or ('programm' in urg) or ('ordinari' in diag):
+        return {
+            'fee': 4.0,
+            'tier': 'ordinary_microtask',
+            'tierName': 'Micro-task Ordinario (4 €)',
+            'shortTier': 'Micro-task',
+            'description': 'Manutenzione stagionale o micro-task ordinario (margini protetti lavoratore)',
+            'promoApplies': True,
+            'isPromoActive': True,
+            'netFeePromo': 0.0
+        }
+    else:
+        if is_high_value_category:
+            fee_val = 15.0 if is_emergency else 8.0
+            tier_val = 'emergency_high_value' if is_emergency else 'blended_standard'
+            tier_name = 'Emergenza & Alto Valore (15 €)' if is_emergency else 'Intervento Tecnico Standard (8 €)'
+            short_tier = 'Emergenza' if is_emergency else 'Standard'
+            return {
+                'fee': fee_val,
+                'tier': tier_val,
+                'tierName': tier_name,
+                'shortTier': short_tier,
+                'description': 'Intervento tecnico qualificato B2B',
+                'promoApplies': True,
+                'isPromoActive': True,
+                'netFeePromo': 0.0
+            }
+        return {
+            'fee': 8.0,
+            'tier': 'blended_standard',
+            'tierName': 'Blended Lead Fee (8 €)',
+            'shortTier': 'Blended',
+            'description': 'Media ponderata tariffa di matching qualificato',
+            'promoApplies': True,
+            'isPromoActive': True,
+            'netFeePromo': 0.0
+        }
+
 # Mapping stati per la minimizzazione dei token nel file jobs.json
 STATUS_MAP_TO_COMPACT = {'completed': 'comp', 'pending': 'pend', 'in_progress': 'prog', 'rejected': 'rej', 'accepted': 'acc'}
 STATUS_MAP_FROM_COMPACT = {v: k for k, v in STATUS_MAP_TO_COMPACT.items()}
@@ -355,6 +629,10 @@ def to_compact_job(j):
     if s_date: c['sd'] = s_date
     s_slot = j.get('scheduled_slot') or j.get('s_slot') or j.get('scheduledSlot')
     if s_slot: c['ss'] = s_slot
+    fee = j.get('fee') or j.get('lead_fee') or j.get('leadFee')
+    if fee is not None: c['fee'] = fee
+    ft = j.get('ft') or j.get('fee_tier') or j.get('leadFeeTier')
+    if ft: c['ft'] = ft
     return c
 
 def normalize_job_from_compact(c):
@@ -380,6 +658,15 @@ def normalize_job_from_compact(c):
     urg = c.get('urg') or c.get('urgency') or 'standard'
     s_date = c.get('sd') or c.get('scheduled_date') or c.get('scheduledDate') or ''
     s_slot = c.get('ss') or c.get('scheduled_slot') or c.get('scheduledSlot') or ''
+
+    fee_val = c.get('fee') or c.get('lead_fee')
+    tier_val = c.get('ft') or c.get('fee_tier') or c.get('tier')
+    fee_info = calculate_ticket_lead_fee(cat, urg, diag or desc)
+    if fee_val is None:
+        fee_val = fee_info['fee']
+    if tier_val is None:
+        tier_val = fee_info['tier']
+
     return {
         'id': c.get('id', ''), 'type': 'intervention' if is_int else 'ticket',
         'job_type': 'intervention' if is_int else 'work_order', 'status': status,
@@ -389,7 +676,12 @@ def normalize_job_from_compact(c):
         'description': desc, 'category': cat, 'zone': zone, 'diagnosis': diag,
         'suggested_parts': parts, 'urgency': urg, 'ticket_id': tid,
         'scheduled_date': s_date, 'scheduled_slot': s_slot,
-        'scheduledDate': s_date, 'scheduledSlot': s_slot
+        'scheduledDate': s_date, 'scheduledSlot': s_slot,
+        'lead_fee': fee_val, 'leadFee': fee_val, 'fee': fee_val,
+        'fee_tier': tier_val, 'leadFeeTier': tier_val, 'ft': tier_val,
+        'leadFeeTierName': fee_info['tierName'],
+        'isPromoCovered': fee_info['isPromoActive'],
+        'netFee': fee_info['netFeePromo']
     }
 
 def save_jobs_to_file(jobs_list):
@@ -418,7 +710,8 @@ def sync_jobs_with_db():
     cursor.execute("""
         SELECT t.id, t.user_id, t.professional_id, t.category, t.zone, t.diagnosis,
                t.suggested_parts, t.urgency, t.status, t.created_at, u.first_name, u.last_name,
-               t.scheduled_date, t.scheduled_slot, u.phone_number, u.address
+               t.scheduled_date, t.scheduled_slot, u.phone_number, u.address,
+               t.lead_fee, t.fee_tier
         FROM tickets t LEFT JOIN users u ON t.user_id = u.id
         ORDER BY t.created_at DESC
     """)
@@ -444,6 +737,11 @@ def sync_jobs_with_db():
         })
     for t in ticket_rows:
         client_name = f"{t[10] or ''} {t[11] or ''}".strip() or 'Cliente'
+        fee_val = t[16] if (len(t) > 16 and t[16] is not None) else None
+        tier_val = t[17] if (len(t) > 17 and t[17] is not None) else None
+        f_calc = calculate_ticket_lead_fee(t[3], t[7], t[5])
+        fee_val = fee_val if fee_val is not None else f_calc['fee']
+        tier_val = tier_val if tier_val is not None else f_calc['tier']
         if not any(j['id'] == t[0] for j in jobs):
             jobs.append({
                 'id': t[0], 'type': 'ticket', 'job_type': 'work_order', 'status': t[8] or 'pending',
@@ -454,7 +752,12 @@ def sync_jobs_with_db():
                 'punctuality_rating': None, 'quality_rating': None, 'reliability_score': None,
                 'scheduled_date': t[12] or '', 'scheduled_slot': t[13] or '',
                 'scheduledDate': t[12] or '', 'scheduledSlot': t[13] or '',
-                'client_phone': t[14] or '', 'client_address': t[15] or (t[4] or 'Milano Centro')
+                'client_phone': t[14] or '', 'client_address': t[15] or (t[4] or 'Milano Centro'),
+                'lead_fee': fee_val, 'leadFee': fee_val, 'fee': fee_val,
+                'fee_tier': tier_val, 'leadFeeTier': tier_val, 'ft': tier_val,
+                'leadFeeTierName': f_calc['tierName'],
+                'isPromoCovered': f_calc['isPromoActive'],
+                'netFee': f_calc['netFeePromo']
             })
     save_jobs_to_file(jobs)
     return load_jobs_from_file()
@@ -545,6 +848,60 @@ def calculate_reliability_score(prof_id, conn=None):
         'reliabilityScore': final_score, 'avgQuality': round(avg_quality, 1),
         'avgPunctuality': round(avg_punctuality, 1), 'penalty': round(penalty, 2),
         'rejectedCount': rejected_count, 'totalJobs': total_jobs
+    }
+
+def calculate_pro_b2b_economics(prof_id, tickets=None, interventions=None):
+    """
+    Calcola il prospetto economico e di remunerazione B2B per il professionista
+    in accordo con la Sezione 4.2 Giustificazione dei Parametri (Prof. Andrea Bonaccorsi).
+    """
+    all_jobs = load_jobs_from_file()
+    if tickets is None:
+        tickets = [j for j in all_jobs if (j.get('type') in ('ticket', 'work_order') or j.get('diagnosis')) and j.get('professional_id') == prof_id]
+    if interventions is None:
+        interventions = [j for j in all_jobs if j.get('professional_id') == prof_id and (j.get('status') == 'completed' or j.get('type') == 'intervention')]
+
+    accepted_or_completed = [t for t in tickets if t.get('status') in ('accepted', 'in_progress', 'completed')]
+
+    emergency_count = 0
+    microtask_count = 0
+    standard_count = 0
+    total_lead_value = 0.0
+
+    for t in accepted_or_completed:
+        f_info = calculate_ticket_lead_fee(t.get('category'), t.get('urgency'), t.get('diagnosis') or t.get('description'))
+        fee = t.get('lead_fee') or t.get('leadFee') or t.get('fee') or f_info['fee']
+        tier = t.get('fee_tier') or t.get('leadFeeTier') or t.get('ft') or f_info['tier']
+        total_lead_value += float(fee)
+        if tier == 'emergency_high_value' or fee >= 15.0:
+            emergency_count += 1
+        elif tier == 'ordinary_microtask' or fee <= 4.0:
+            microtask_count += 1
+        else:
+            standard_count += 1
+
+    promo_active = True
+    actual_fees_billed = 0.0 if promo_active else total_lead_value
+    promo_discount_saved = total_lead_value if promo_active else 0.0
+
+    return {
+        'bonaccorsiParameters': BONACCORSI_PARAMETERS,
+        'blendedLeadFee': 8.0,
+        'annualTicketsPerFamily': 8,
+        'annualRevenuePerActiveFamily': 64.0,
+        'emergencyHighValueFee': 15.0,
+        'ordinaryMicrotaskFee': 4.0,
+        'professionalMetrics': {
+            'totalAcceptedTickets': len(accepted_or_completed),
+            'emergencyTicketsCount': emergency_count,
+            'microtaskTicketsCount': microtask_count,
+            'standardTicketsCount': standard_count,
+            'grossLeadFeeValue': round(total_lead_value, 2),
+            'actualFeesBilled': round(actual_fees_billed, 2),
+            'promoSavingsFirstMonth': round(promo_discount_saved, 2),
+            'isPromoActive': promo_active,
+            'promoLabel': '1° Mese Gratuito (Supply-Side Incentive Area Pilota Milano Centro)'
+        }
     }
 
 init_db()
@@ -930,35 +1287,45 @@ def get_dashboard(prof_id):
     status_order = {'pending': 1, 'in_progress': 2, 'accepted': 3, 'completed': 4, 'rejected': 5}
     pro_tickets.sort(key=lambda t: (status_order.get(t.get('status', 'pending'), 4), t.get('created_at') or ''), reverse=False)
     
-    tickets_formatted = [{
-        'id': t.get('id'), 'userId': t.get('user_id') or t.get('homeowner_id'), 'category': t.get('category', 'Manutenzione'),
-        'zone': t.get('zone', profile_info['zone']), 'diagnosis': t.get('diagnosis', t.get('description', '')),
-        'suggestedParts': t.get('suggested_parts', ''), 'urgency': t.get('urgency', 'standard'), 'status': t.get('status', 'pending'),
-        'createdAt': t.get('created_at') or t.get('job_date'), 'clientName': t.get('client_name') or 'Cliente',
-        'clientPhone': t.get('client_phone') or 'N/D', 'clientAddress': t.get('client_address') or (t.get('zone') or 'Area Pilota Milano'),
-        'scheduledDate': t.get('scheduled_date') or t.get('scheduledDate') or '',
-        'scheduledSlot': t.get('scheduled_slot') or t.get('scheduledSlot') or ''
-    } for t in pro_tickets]
+    tickets_formatted = []
+    for t in pro_tickets:
+        f_info = calculate_ticket_lead_fee(t.get('category'), t.get('urgency'), t.get('diagnosis') or t.get('description'))
+        fee_val = t.get('lead_fee') or t.get('leadFee') or t.get('fee') or f_info['fee']
+        tier_val = t.get('fee_tier') or t.get('leadFeeTier') or t.get('ft') or f_info['tier']
+        tickets_formatted.append({
+            'id': t.get('id'), 'userId': t.get('user_id') or t.get('homeowner_id'), 'category': t.get('category', 'Manutenzione'),
+            'zone': t.get('zone', profile_info['zone']), 'diagnosis': t.get('diagnosis', t.get('description', '')),
+            'suggestedParts': t.get('suggested_parts', ''), 'urgency': t.get('urgency', 'standard'), 'status': t.get('status', 'pending'),
+            'createdAt': t.get('created_at') or t.get('job_date'), 'clientName': t.get('client_name') or 'Cliente',
+            'clientPhone': t.get('client_phone') or 'N/D', 'clientAddress': t.get('client_address') or (t.get('zone') or 'Area Pilota Milano'),
+            'scheduledDate': t.get('scheduled_date') or t.get('scheduledDate') or '',
+            'scheduledSlot': t.get('scheduled_slot') or t.get('scheduledSlot') or '',
+            'leadFee': fee_val,
+            'leadFeeTier': tier_val,
+            'leadFeeTierName': f_info['tierName'],
+            'leadFeeDesc': f_info['description'],
+            'isPromoCovered': f_info['isPromoActive'],
+            'netFee': f_info['netFeePromo']
+        })
     
     history_formatted = [{
         'date': h.get('job_date') or h.get('created_at'), 'rating': h.get('rating', 5), 'qualityRating': h.get('quality_rating', 5),
         'punctualityRating': h.get('punctuality_rating', 5), 'reliabilityScore': round(h.get('reliability_score', 5.0), 2),
         'description': h.get('description', ''), 'clientName': h.get('client_name') or 'Cliente'
     } for h in pro_interventions]
+
+    b2b_econ = calculate_pro_b2b_economics(prof_id, pro_tickets, pro_interventions)
     
     return jsonify({
         'reliability': score_data, 'avgRating': score_data['reliabilityScore'], 'totalJobs': score_data['totalJobs'],
-        'profile': profile_info, 'tickets': tickets_formatted, 'history': history_formatted
+        'profile': profile_info, 'tickets': tickets_formatted, 'history': history_formatted,
+        'b2bEconomics': b2b_econ
     }), 200
 
 @app.route('/api/tickets', methods=['GET', 'POST'])
 def handle_tickets():
     if request.method == 'POST':
         data = request.json or {}
-        ticket_id = str(uuid.uuid4())
-        user_id = data.get('userId')
-        prof_id = data.get('professionalId')
-        job_id = data.get('jobId')
         category = data.get('category', 'Manutenzione')
         zone = data.get('zone', 'Milano Centro')
         diagnosis = data.get('diagnosis', '')
@@ -969,6 +1336,23 @@ def handle_tickets():
         scheduled_date = data.get('scheduledDate') or data.get('scheduled_date') or ''
         scheduled_slot = data.get('scheduledSlot') or data.get('scheduled_slot') or ''
         created_at = datetime.now().isoformat()
+
+        # Hardcoded Safety Rejection (Capitolo 6.1 del Dossier)
+        check_text = f"{category} {diagnosis} {suggested_parts} {urgency}"
+        is_hazard, hazard_words = check_safety_hazard(check_text)
+        if is_hazard:
+            return jsonify({
+                'error': f"EMERGENZA DI SICUREZZA: Lo scheduling del ticket è stato determinamente bloccato (Hardcoded Safety Rejection - Cap. 6.1). Rilevate parole chiave critiche: {', '.join(hazard_words)}. Evacuare e contattare immediatamente il 112 o 115.",
+                'safetyHazard': True,
+                'schedulingBlocked': True,
+                'detectedKeywords': hazard_words,
+                'emergencyContacts': {'emergency': '112', 'firefighters': '115'}
+            }), 403
+
+        ticket_id = str(uuid.uuid4())
+        user_id = data.get('userId')
+        prof_id = data.get('professionalId')
+        job_id = data.get('jobId')
         
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -997,10 +1381,11 @@ def handle_tickets():
         client_phone = u_row[2] if u_row and u_row[2] else ''
         client_addr = u_row[3] if u_row and u_row[3] else zone
         
+        fee_info = calculate_ticket_lead_fee(category, urgency, diagnosis)
         cursor.execute("""
-            INSERT INTO tickets (id, user_id, professional_id, category, zone, diagnosis, suggested_parts, suggested_tools, job_id, urgency, status, created_at, scheduled_date, scheduled_slot)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (ticket_id, user_id, prof_id, category, zone, diagnosis, suggested_parts, suggested_tools, job_id, urgency, status, created_at, scheduled_date, scheduled_slot))
+            INSERT INTO tickets (id, user_id, professional_id, category, zone, diagnosis, suggested_parts, suggested_tools, job_id, urgency, status, created_at, scheduled_date, scheduled_slot, lead_fee, fee_tier)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (ticket_id, user_id, prof_id, category, zone, diagnosis, suggested_parts, suggested_tools, job_id, urgency, status, created_at, scheduled_date, scheduled_slot, fee_info['fee'], fee_info['tier']))
         
         if scheduled_date and scheduled_slot and prof_id:
             cursor.execute("""
@@ -1020,14 +1405,27 @@ def handle_tickets():
             'suggested_tools': suggested_tools, 'urgency': urgency, 'description': diagnosis, 'rating': None,
             'punctuality_rating': None, 'quality_rating': None, 'reliability_score': None,
             'scheduled_date': scheduled_date, 'scheduled_slot': scheduled_slot,
-            'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot
+            'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot,
+            'lead_fee': fee_info['fee'], 'leadFee': fee_info['fee'], 'fee': fee_info['fee'],
+            'fee_tier': fee_info['tier'], 'leadFeeTier': fee_info['tier'], 'ft': fee_info['tier'],
+            'leadFeeTierName': fee_info['tierName'],
+            'isPromoCovered': fee_info['isPromoActive'], 'netFee': fee_info['netFeePromo']
         }
         save_job(job_ticket)
         
         return jsonify({
             'message': 'Ticket confermato', 'ticketId': ticket_id,
-            'ticket': {'id': ticket_id, 'jobId': job_id, 'userId': user_id, 'clientName': client_name, 'professionalId': prof_id, 'professionalName': prof_name, 'category': category, 'zone': zone, 'diagnosis': diagnosis, 'suggestedParts': suggested_parts, 'suggestedTools': suggested_tools, 'urgency': urgency, 'status': status, 'createdAt': created_at, 'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot},
-            'assignedProfessionalId': prof_id, 'status': status, 'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot
+            'ticket': {
+                'id': ticket_id, 'jobId': job_id, 'userId': user_id, 'clientName': client_name,
+                'professionalId': prof_id, 'professionalName': prof_name, 'category': category,
+                'zone': zone, 'diagnosis': diagnosis, 'suggestedParts': suggested_parts,
+                'suggestedTools': suggested_tools, 'urgency': urgency, 'status': status,
+                'createdAt': created_at, 'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot,
+                'leadFee': fee_info['fee'], 'leadFeeTier': fee_info['tier'],
+                'leadFeeTierName': fee_info['tierName'], 'isPromoCovered': fee_info['isPromoActive']
+            },
+            'assignedProfessionalId': prof_id, 'status': status, 'scheduledDate': scheduled_date, 'scheduledSlot': scheduled_slot,
+            'leadFeeInfo': fee_info
         }), 201
         
     elif request.method == 'GET':
@@ -1036,6 +1434,7 @@ def handle_tickets():
         status = request.args.get('status')
         zone = request.args.get('zone')
         
+        compact = request.args.get('compact', '').lower() == 'true'
         if user_id:
             conn = get_db_connection()
             cursor = conn.cursor()
@@ -1043,7 +1442,7 @@ def handle_tickets():
                 SELECT t.id, t.user_id, t.professional_id, t.category, t.zone, t.diagnosis,
                        t.suggested_parts, t.urgency, t.status, t.created_at, t.job_id, t.suggested_tools,
                        p.first_name, p.last_name, p.company_name, p.phone_number,
-                       t.scheduled_date, t.scheduled_slot
+                       t.scheduled_date, t.scheduled_slot, t.lead_fee, t.fee_tier
                 FROM tickets t LEFT JOIN users p ON t.professional_id = p.id WHERE t.user_id = ? ORDER BY t.created_at DESC
             """, (user_id,))
             rows = cursor.fetchall()
@@ -1052,14 +1451,23 @@ def handle_tickets():
             user_tickets = []
             for r in rows:
                 p_name = (f"{r[12] or ''} {r[13] or ''}".strip() or r[14]) if r[2] else 'In attesa di assegnazione'
+                fee_val = r[17] if (len(r) > 17 and r[17] is not None) else None
+                tier_val = r[18] if (len(r) > 18 and r[18] is not None) else None
+                f_calc = calculate_ticket_lead_fee(r[3], r[7], r[5])
+                fee_val = fee_val if fee_val is not None else f_calc['fee']
+                tier_val = tier_val if tier_val is not None else f_calc['tier']
                 user_tickets.append({
                     'id': r[0], 'user_id': r[1], 'homeowner_id': r[1], 'professional_id': r[2], 'category': r[3],
                     'zone': r[4], 'diagnosis': r[5], 'description': r[5], 'suggested_parts': r[6], 'urgency': r[7],
                     'status': r[8], 'created_at': r[9], 'date': r[9], 'job_id': r[10], 'suggested_tools': r[11],
                     'professional_name': p_name, 'professional_phone': r[15] or '',
                     'scheduled_date': r[16] or '', 'scheduled_slot': r[17] or '',
-                    'scheduledDate': r[16] or '', 'scheduledSlot': r[17] or ''
+                    'scheduledDate': r[16] or '', 'scheduledSlot': r[17] or '',
+                    'leadFee': fee_val, 'leadFeeTier': tier_val, 'leadFeeTierName': f_calc['tierName'],
+                    'isPromoCovered': f_calc['isPromoActive']
                 })
+            if compact:
+                return jsonify([to_compact_job(t) for t in user_tickets]), 200
             return jsonify(user_tickets), 200
         
         all_jobs = load_jobs_from_file()
@@ -1069,6 +1477,8 @@ def handle_tickets():
         if zone: tickets = [t for t in tickets if t.get('zone') == zone]
             
         tickets.sort(key=lambda x: x.get('created_at') or '', reverse=True)
+        if compact:
+            return jsonify([to_compact_job(t) for t in tickets]), 200
         return jsonify(tickets), 200
 
 @app.route('/api/tickets/<ticket_id>/status', methods=['PUT'])
@@ -1081,7 +1491,7 @@ def update_ticket_status(ticket_id):
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, professional_id, status FROM tickets WHERE id = ?", (ticket_id,))
+    cursor.execute("SELECT id, professional_id, status, category, urgency, diagnosis FROM tickets WHERE id = ?", (ticket_id,))
     ticket = cursor.fetchone()
     if not ticket:
         conn.close()
@@ -1098,10 +1508,243 @@ def update_ticket_status(ticket_id):
     
     update_job_status(ticket_id, new_status, target_prof_id)
     score_data = calculate_reliability_score(target_prof_id) if target_prof_id else None
+    fee_info = calculate_ticket_lead_fee(ticket[3] if len(ticket) > 3 else '', ticket[4] if len(ticket) > 4 else '', ticket[5] if len(ticket) > 5 else '')
     
     return jsonify({
-        'message': f'Stato ticket aggiornato a {new_status} in jobs.json', 'ticketId': ticket_id, 'status': new_status, 'updatedReliability': score_data
+        'message': f'Stato ticket aggiornato a {new_status} in jobs.json',
+        'ticketId': ticket_id,
+        'status': new_status,
+        'updatedReliability': score_data,
+        'leadFeeInfo': fee_info
     }), 200
+
+@app.route('/api/b2b/remuneration-model', methods=['GET'])
+def get_b2b_remuneration_model():
+    """
+    Restituisce la documentazione e i parametri del modello di remunerazione B2B
+    (Sezione 4.2 Giustificazione dei Parametri - Prof. Andrea Bonaccorsi).
+    """
+    return jsonify({
+        'status': 'success',
+        'model': BONACCORSI_PARAMETERS
+    }), 200
+
+@app.route('/api/b2b/professional/<prof_id>/economics', methods=['GET'])
+def get_pro_economics_endpoint(prof_id):
+    """
+    Restituisce il prospetto economico e il riepilogo delle Lead Fee per un singolo professionista.
+    """
+    return jsonify(calculate_pro_b2b_economics(prof_id)), 200
+
+# -------------------------------------------------------------
+# JOBS REST API & TOKEN-OPTIMIZED FAST STORAGE (Cap. 7.2)
+# -------------------------------------------------------------
+@app.route('/api/jobs', methods=['GET', 'POST'])
+def handle_jobs_route():
+    """
+    Endpoint ufficiale per la consultazione e il salvataggio dei lavori da jobs.json.
+    Supporta il parametro ?compact=true per restituire il formato token-optimized minificato
+    (Sezione 7.2 Token-Optimized Job Storage).
+    """
+    if request.method == 'POST':
+        data = request.json or {}
+        if not data:
+            return jsonify({'error': 'Dati del lavoro mancanti'}), 400
+        saved = save_job(data)
+        return jsonify({'message': 'Lavoro salvato con successo in jobs.json', 'job': saved}), 201
+
+    # GET
+    compact = request.args.get('compact', '').lower() == 'true'
+    prof_id = request.args.get('professional_id') or request.args.get('pid')
+    user_id = request.args.get('user_id') or request.args.get('uid')
+    status = request.args.get('status') or request.args.get('st')
+    job_type = request.args.get('type') or request.args.get('t')
+    category = request.args.get('category') or request.args.get('cat')
+
+    jobs = load_jobs_from_file()
+    if prof_id:
+        jobs = [j for j in jobs if j.get('professional_id') == prof_id or j.get('pid') == prof_id]
+    if user_id:
+        jobs = [j for j in jobs if j.get('homeowner_id') == user_id or j.get('user_id') == user_id or j.get('uid') == user_id]
+    if status:
+        jobs = [j for j in jobs if j.get('status') == status or j.get('st') == status]
+    if job_type:
+        jobs = [j for j in jobs if j.get('type') == job_type or j.get('job_type') == job_type or j.get('t') == job_type]
+    if category:
+        cat_lower = category.lower()
+        jobs = [j for j in jobs if (j.get('category') or '').lower() == cat_lower or (j.get('cat') or '').lower() == cat_lower]
+
+    if compact:
+        return jsonify([to_compact_job(j) for j in jobs]), 200
+    return jsonify(jobs), 200
+
+# -------------------------------------------------------------
+# GARANZIA DIGITALE & HOME HEALTH REPORT (Cap. 6.4 del Dossier)
+# Mitigazione strategica contro il Platform Leakage / Disintermediazione
+# -------------------------------------------------------------
+@app.route('/api/tickets/<ticket_id>/home-health-report', methods=['GET'])
+def get_ticket_home_health_report(ticket_id):
+    """
+    Rilascia la Garanzia Digitale AI e l'Home Health Report per un ticket.
+    Valida solo se l'intervento è stato concluso e transato all'interno della piattaforma
+    (Sezione 6.4 Platform Leakage / Disintermediazione - Teoria Prof. Andrea Bonaccorsi).
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT t.id, t.user_id, t.professional_id, t.category, t.zone, t.diagnosis,
+               t.suggested_parts, t.suggested_tools, t.job_id, t.urgency, t.status,
+               t.created_at, t.scheduled_date, t.scheduled_slot,
+               u.first_name, u.last_name, u.address,
+               p.first_name, p.last_name, p.company_name, p.vat_number, p.phone_number
+        FROM tickets t
+        LEFT JOIN users u ON t.user_id = u.id
+        LEFT JOIN users p ON t.professional_id = p.id
+        WHERE t.id = ?
+    """, (ticket_id,))
+    row = cursor.fetchone()
+
+    if not row:
+        conn.close()
+        return jsonify({'error': 'Ticket non trovato'}), 404
+
+    cursor.execute("""
+        SELECT id, rating, quality_rating, punctuality_rating, reliability_score, job_date, description
+        FROM interventions
+        WHERE (homeowner_id = ? AND professional_id = ?) OR description LIKE ?
+        ORDER BY job_date DESC LIMIT 1
+    """, (row[1], row[2], f"%{row[0]}%"))
+    int_row = cursor.fetchone()
+    conn.close()
+
+    prof_name = f"{row[17] or ''} {row[18] or ''}".strip() or row[19] or 'Tecnico Qualificato'
+    company_name = row[19] or prof_name
+    client_name = f"{row[14] or ''} {row[15] or ''}".strip() or 'Proprietario Immobile'
+    client_addr = row[16] or row[4] or 'Milano Centro (CAP 20121)'
+
+    quality_score = int_row[2] if int_row else 5
+    punctuality_score = int_row[3] if int_row else 5
+    reliability_val = int_row[4] if int_row else 5.0
+
+    # Home Health Index calcolato su affidabilità e qualità
+    health_index = min(100, int(85 + (quality_score * 2.0) + (punctuality_score * 1.0)))
+
+    is_completed = (row[10] in ('completed', 'closed')) or (int_row is not None)
+
+    report = {
+        'ticketId': row[0],
+        'guaranteeCertificateId': f"GR-PFX-{row[0][:8].upper()}",
+        'certificateStatus': 'VALID & ACTIVE' if is_completed else 'PENDING COMPLETION',
+        'isCompleted': is_completed,
+        'homeHealthIndex': health_index,
+        'homeHealthScoreLabel': f"{health_index}/100 - Stato Impianto Eccellente",
+        'homeowner': {
+            'id': row[1],
+            'name': client_name,
+            'address': client_addr,
+            'pilotZone': row[4] or 'Milano Centro (CAP 20121)'
+        },
+        'technicalIntervention': {
+            'category': row[3],
+            'diagnosis': row[5],
+            'jobId': row[8],
+            'urgency': row[9],
+            'status': row[10],
+            'installedPartsZeroDryRuns': row[6] or 'Ricambi specifici verificati da AI Triage',
+            'suggestedTools': row[7] or 'Attrezzatura a norma CE',
+            'executionDate': int_row[5] if int_row else (row[12] or row[11])
+        },
+        'certifiedProfessional': {
+            'id': row[2],
+            'name': prof_name,
+            'company': company_name,
+            'vatNumber': row[20] or 'IT-09823410155',
+            'reliabilityScore': reliability_val
+        },
+        'digitalWarranty': {
+            'durationMonths': 12,
+            'validUntil': '12 mesi dalla chiusura transazione in piattaforma',
+            'coverageScope': 'Manodopera del tecnico e conformità ricambi (Zero Dry Runs)',
+            'antiDisintermediationClause': (
+                "La presente Garanzia Digitale di 12 Mesi e il Libretto Sanitario Impianti (Home Health Report) "
+                "hanno valore legale e contrattuale ESCLUSIVAMENTE se la transazione e l'intervento risultano registrati, "
+                "confermati e conclusi all'interno della piattaforma Problem-Fix AI. Qualsiasi accordo verbale o disintermediazione "
+                "fuori piattaforma invalida istantaneamente ogni copertura assicurativa e di garanzia (Dossier di Ricevimento Cap. 6.4 - Teoria Prof. Bonaccorsi)."
+            )
+        }
+    }
+    return jsonify(report), 200
+
+@app.route('/api/user/<user_id>/home-health-passport', methods=['GET'])
+@app.route('/api/homeowner/<user_id>/home-health-passport', methods=['GET'])
+def get_user_home_health_passport(user_id):
+    """
+    Restituisce il passaporto complessivo della casa (Home Health Passport) per l'utente,
+    con l'indice di salute dell'immobile e l'elenco delle garanzie attive.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT first_name, last_name, address, zone, city FROM users WHERE id = ?", (user_id,))
+    u_row = cursor.fetchone()
+    
+    cursor.execute("""
+        SELECT t.id, t.category, t.diagnosis, t.suggested_parts, t.status, t.created_at,
+               p.company_name, p.first_name, p.last_name
+        FROM tickets t
+        LEFT JOIN users p ON t.professional_id = p.id
+        WHERE t.user_id = ?
+        ORDER BY t.created_at DESC
+    """, (user_id,))
+    tickets = cursor.fetchall()
+    
+    cursor.execute("""
+        SELECT i.id, i.job_date, i.rating, i.quality_rating, i.punctuality_rating, i.reliability_score, i.description,
+               p.company_name
+        FROM interventions i
+        LEFT JOIN users p ON i.professional_id = p.id
+        WHERE i.homeowner_id = ?
+        ORDER BY i.job_date DESC
+    """, (user_id,))
+    interventions = cursor.fetchall()
+    conn.close()
+
+    full_name = f"{u_row[0] or ''} {u_row[1] or ''}".strip() if u_row else 'Proprietario Immobile'
+    addr = u_row[2] if u_row and u_row[2] else 'Via Dante 12, Milano Centro (CAP 20121)'
+
+    total_interventions = len(interventions)
+    avg_quality = (sum(i[3] for i in interventions) / total_interventions) if total_interventions > 0 else 5.0
+    home_health_index = min(100, int(88 + (avg_quality * 2.2)))
+
+    warranty_cards = []
+    for t in tickets:
+        w_id = f"GR-PFX-{t[0][:8].upper()}"
+        is_comp = t[4] in ('completed', 'closed')
+        p_name = t[6] or f"{t[7] or ''} {t[8] or ''}".strip() or 'Professionista Assegnato'
+        warranty_cards.append({
+            'ticketId': t[0],
+            'warrantyId': w_id,
+            'category': t[1],
+            'diagnosis': t[2],
+            'parts': t[3],
+            'status': t[4],
+            'isCovered': is_comp,
+            'professional': p_name,
+            'date': t[5]
+        })
+
+    return jsonify({
+        'userId': user_id,
+        'homeownerName': full_name,
+        'propertyAddress': addr,
+        'pilotZone': (u_row[3] if u_row else '') or 'Milano Centro (CAP 20121)',
+        'homeHealthIndex': home_health_index,
+        'homeHealthRating': 'Impianto in Perfetta Efficienza' if home_health_index >= 90 else 'Manutenzione Regolare',
+        'activeWarrantiesCount': sum(1 for w in warranty_cards if w['isCovered']),
+        'totalInterventionsTracked': total_interventions,
+        'warranties': warranty_cards,
+        'antiDisintermediationNote': 'Tutte le garanzie decadono se il rapporto prosegue privatamente fuori dalla piattaforma (Cap. 6.4).'
+    }), 200
+
 
 # ==========================================
 # GESTIONE ORARI & PRENOTAZIONI PROFESSIONISTI
@@ -1897,6 +2540,37 @@ def chat_with_gemini():
     if not message and not audio_base64:
         return jsonify({'error': 'Nessun messaggio di testo o registrazione vocale valida ricevuta.'}), 400
 
+    # HARDCODED SAFETY REJECTION (Capitolo 6.1 del Dossier)
+    # Filtro deterministico per prevenire misclassificazione ed emergenze letali (gas, fumo, scintille, incendi)
+    if message:
+        is_hazard, hazard_words = check_safety_hazard(message)
+        if is_hazard:
+            safety_alert_text = (
+                "🚨 **PROTOCOLLO DETERMINISTICO DI SICUREZZA (Hardcoded Safety Rejection - Dossier Ricevimento Cap. 6.1)**\n\n"
+                f"⚠️ **ATTENZIONE:** Il sistema ha rilevato parole chiave di potenziale rischio vitale immediato: **{', '.join(hazard_words)}**.\n\n"
+                "Per prevenire rischi letali ed escludere ogni responsabilità civile e penale per misclassificazione errata, la procedura automatica di scheduling del ticket è stata **AUTOMATICAMENTE E DETERMINISTICAMENTE BLOCCATA**.\n\n"
+                "**MISURE OBBLIGATORIE DI EMERGENZA IMMEDIATA:**\n"
+                "1. **NON azionare interruttori elettrici**, prese, salvavita, accendini o fiamme libere.\n"
+                "2. **Se accessibile all'aperto e in piena sicurezza**, chiudi la valvola generale del gas o stacca il contatore principale.\n"
+                "3. **Evacua immediatamente l'immobile** insieme a tutti i presenti e agli animali domestici.\n"
+                "4. **Una volta all'esterno in zona sicura**, contatta SUBITO i soccorsi di emergenza:\n"
+                "   • **Numero Unico Europeo di Emergenza:** `112`\n"
+                "   • **Vigili del Fuoco:** `115`\n"
+                "   • **Pronto Intervento Gas:** `800 900 999`"
+            )
+            new_interaction_id = interaction_id or str(uuid.uuid4())
+            return jsonify({
+                'response': safety_alert_text,
+                'ticket': None,
+                'available_jobs': [],
+                'safety_rejection': True,
+                'safetyHazard': True,
+                'schedulingBlocked': True,
+                'detectedKeywords': hazard_words,
+                'emergencyContacts': {'emergency': '112', 'firefighters': '115'},
+                'interactionId': new_interaction_id
+            }), 200
+
     chat_history = []
     chat_row_id = interaction_id
     
@@ -1914,6 +2588,8 @@ def chat_with_gemini():
             print(f"[SQLite Chat History Load Error]: {e}")
 
     try:
+        # DATA MINIMIZATION & EPHEMERAL STORAGE (Cap. 6.2 del Dossier)
+        # L'audio vocale viene elaborato in streaming effimero e non persiste nel database SQLite.
         result = ask_problem_fix_ai(
             message=message,
             audio_base64=audio_base64,
@@ -1923,9 +2599,24 @@ def chat_with_gemini():
         )
 
         ticket_data = result.get('ticket')
+        
+        # Ulteriore verifica di sicurezza deterministica su testo generato da Gemini o trascrizione
+        raw_combined = f"{result.get('raw_text', '')} {result.get('text', '')}"
+        is_hazard_out, hazard_words_out = check_safety_hazard(raw_combined)
+        safety_flag = False
+        if is_hazard_out and ('fuga' in raw_combined.lower() or 'gas' in raw_combined.lower() or 'incendio' in raw_combined.lower() or 'scintill' in raw_combined.lower()):
+            ticket_data = None
+            safety_flag = True
+            result['text'] = (
+                "🚨 **PROTOCOLLO DETERMINISTICO DI SICUREZZA (Hardcoded Safety Rejection - Cap. 6.1):**\n"
+                f"Rilevata criticità di emergenza vitale ({', '.join(hazard_words_out)}). Lo scheduling del ticket è stato BLOCCATO.\n\n"
+                + result['text'] + "\n\n"
+                "⚠️ **Contattare immediatamente il 112 (Numero Unico Emergenza) o i Vigili del Fuoco (115).**"
+            )
+
         matched_job_id = ticket_data.get('job_id') if ticket_data else None
         category = ticket_data.get('category') if ticket_data else None
-        available_jobs = get_available_jobs_for_chat(category=category, matched_job_id=matched_job_id)
+        available_jobs = get_available_jobs_for_chat(category=category, matched_job_id=matched_job_id) if ticket_data else []
         
         # ID della chat appena creata o esistente
         new_interaction_id = result.get('interactionId')
@@ -1951,7 +2642,12 @@ def chat_with_gemini():
                 print(f"[SQLite Chat History Save Error]: {db_err}")
 
         return jsonify({
-            'response': result['text'], 'ticket': ticket_data, 'available_jobs': available_jobs, 'interactionId': new_interaction_id
+            'response': result['text'],
+            'ticket': ticket_data,
+            'available_jobs': available_jobs,
+            'interactionId': new_interaction_id,
+            'safety_rejection': safety_flag,
+            'safetyHazard': safety_flag
         }), 200
 
     except Exception as e:

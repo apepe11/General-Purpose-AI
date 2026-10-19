@@ -63,6 +63,8 @@ def seed_database():
             id TEXT PRIMARY KEY, user_id TEXT NOT NULL, professional_id TEXT, category TEXT NOT NULL,
             zone TEXT NOT NULL, diagnosis TEXT NOT NULL, suggested_parts TEXT, suggested_tools TEXT,
             job_id TEXT, urgency TEXT NOT NULL DEFAULT 'standard', status TEXT NOT NULL DEFAULT 'pending', created_at TIMESTAMP NOT NULL,
+            scheduled_date TEXT, scheduled_slot TEXT,
+            lead_fee REAL DEFAULT 8.0, fee_tier TEXT DEFAULT 'blended_standard',
             FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(professional_id) REFERENCES users(id)
         );
         CREATE TABLE IF NOT EXISTS favorites (
@@ -148,10 +150,24 @@ def seed_database():
         citta = random.choice(list(citta_zone.keys()))
         zona = random.choice(citta_zone[citta])
         
+        cat = random.choice(servizi).capitalize()
+        urg = random.choice(urgenze)
+        is_emerg = ('Alta' in urg or 'Emergenza' in urg)
+        is_high = cat in ['Electrician', 'Plumber', 'Idraulica', 'Elettricità']
+        if is_high and is_emerg:
+            fee = 15.0
+            tier = 'emergency_high_value'
+        elif cat in ['Gardener', 'Mason', 'Giardinaggio', 'Muratura']:
+            fee = 4.0
+            tier = 'ordinary_microtask'
+        else:
+            fee = 8.0
+            tier = 'blended_standard'
+
         cursor.execute("""
-            INSERT INTO tickets (id, user_id, professional_id, category, zone, diagnosis, suggested_parts, urgency, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (str(uuid.uuid4()), home_id, pro_id, random.choice(servizi).capitalize(), zona, "Richiesta assistenza generata tramite seeding.", "Ricambi standard vari.", random.choice(urgenze), stato, random_date(60, 0)))
+            INSERT INTO tickets (id, user_id, professional_id, category, zone, diagnosis, suggested_parts, urgency, status, created_at, lead_fee, fee_tier)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (str(uuid.uuid4()), home_id, pro_id, cat, zona, "Richiesta assistenza generata tramite seeding.", "Ricambi standard vari.", urg, stato, random_date(60, 0), fee, tier))
 
     print("Generazione Preferiti casuali...")
     for home_id in homeowners:

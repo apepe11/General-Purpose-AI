@@ -404,6 +404,383 @@
         </div>
     </div>
 
+    <!-- ============================================================== -->
+    <!-- DOSSIER RICEVIMENTO PROF. BONACCORSI MODAL                     -->
+    <!-- Collegamento teorico e quantitativo ai moduli del corso        -->
+    <!-- ============================================================== -->
+    <div id="dossier-bonaccorsi-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[85] p-4 backdrop-blur-md">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col relative overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center text-2xl shadow">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-xl font-bold text-white tracking-tight">Dossier di Preparazione al Ricevimento</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">Prof. Bonaccorsi</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Progetto: <strong>General-Purpose AI (Problem-Fix AI)</strong> • Autori: Antonio Pepe (Mat. 665417), Martina Iacoponi (Mat. 635527)
+                        </p>
+                    </div>
+                </div>
+                <button type="button" id="close-dossier-modal-btn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-slate-800 bg-slate-950/50 px-6 gap-2 overflow-x-auto text-xs font-bold">
+                <button type="button" onclick="switchDossierTab('economics')" id="dossier-tab-btn-economics" class="dossier-tab-btn py-3 px-4 border-b-2 border-amber-500 text-amber-400 flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-chart-line"></i> 1. Economia &amp; TAM/SAM/SOM (Cap. 4)
+                </button>
+                <button type="button" onclick="switchDossierTab('lean')" id="dossier-tab-btn-lean" class="dossier-tab-btn py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-vial-circle-check"></i> 2. Validazione Lean &amp; Ipotesi Liquidità (Cap. 5)
+                </button>
+                <button type="button" onclick="switchDossierTab('risk')" id="dossier-tab-btn-risk" class="dossier-tab-btn py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-shield-halved"></i> 3. Pre-Mortem Risk Matrix &amp; Mitigazioni (Cap. 6)
+                </button>
+                <button type="button" onclick="switchDossierTab('qa')" id="dossier-tab-btn-qa" class="dossier-tab-btn py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-circle-question"></i> 4. Domande Trabocchetto &amp; Unit Economics (Cap. 9-10)
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="p-6 flex-1 overflow-y-auto space-y-6 text-slate-300">
+                <!-- TAB 1: ECONOMIA & TAM/SAM/SOM -->
+                <div id="dossier-pane-economics" class="dossier-pane space-y-6">
+                    <!-- Revenue Formula Box -->
+                    <div class="bg-gradient-to-r from-amber-950/30 via-slate-900 to-amber-950/30 border border-amber-500/30 rounded-2xl p-5 shadow-sm">
+                        <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider block mb-1">
+                            <i class="fa-solid fa-calculator mr-1"></i> Sezione 4.1 L'Unità di Ricavo e la Formula di Mercato
+                        </span>
+                        <div class="text-base sm:text-lg font-mono font-bold text-white bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 text-center my-2">
+                            Market Size = (Numero di Famiglie) × (Ticket annui per Famiglia) × (Ricavo medio per Ticket)
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            L'unità di ricavo non è un abbonamento mensile per gli utenti B2C (gratuito per innescare indirect network effects), ma il <strong>Singolo Ticket Accettato (Single Accepted Ticket)</strong> pagato come Lead Fee B2B dal professionista con <strong>Value-Based Pricing</strong>.
+                        </p>
+                    </div>
+
+                    <!-- 4.2 Giustificazione Parametri Breakdown -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-scale-balanced text-amber-400"></i> 4.2 Giustificazione dei Parametri (Domanda classica Prof. Bonaccorsi)
+                            </h4>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30">8 ticket/anno × 8 € = 64 €</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-xl space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <strong class="text-emerald-400 text-sm">Manutenzione Ordinaria &amp; Stagionale</strong>
+                                    <span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-500/20 text-emerald-300">5 ticket/anno</span>
+                                </div>
+                                <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+                                    <li><strong>Giardinaggio estivo:</strong> minimo 3 ticket (sfalcio periodico, potatura siepi, gestione impianto irrigazione).</li>
+                                    <li><strong>Controllo caldaia &amp; clima:</strong> 2 ticket/anno (check-up pre-invernale caldaia + sanificazione estiva filtri condizionatori).</li>
+                                </ul>
+                                <div class="pt-2 border-t border-slate-800 flex justify-between font-mono">
+                                    <span class="text-slate-400">Value-Based Fee:</span>
+                                    <strong class="text-emerald-400">4,00 € (Fee Ridotta margini protetti)</strong>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-xl space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <strong class="text-amber-400 text-sm">Interventi Tecnici &amp; Emergenze</strong>
+                                    <span class="px-2 py-0.5 rounded font-mono font-bold bg-amber-500/20 text-amber-300">4 ticket/anno</span>
+                                </div>
+                                <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+                                    <li><strong>Guasti idraulici:</strong> 2 ticket/anno (perdite tubature sotto lavello, valvole di sicurezza 3 bar, sifoni intasati).</li>
+                                    <li><strong>Riparazioni elettriche:</strong> 2 ticket/anno (scatto salvavita, corto circuiti, prese, quadri elettrici).</li>
+                                </ul>
+                                <div class="pt-2 border-t border-slate-800 flex justify-between font-mono">
+                                    <span class="text-slate-400">Value-Based Fee:</span>
+                                    <strong class="text-amber-400">15,00 € (Fee Premium alto valore)</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 text-xs text-slate-400 flex items-center justify-between font-mono">
+                            <span>Totale potenziale: 7 - 10 ticket/anno</span>
+                            <span class="text-white font-bold">Media conservativa ponderata (blended fee): 8 €/ticket</span>
+                        </div>
+                    </div>
+
+                    <!-- 4.3 TAM, SAM, SOM Grid -->
+                    <div>
+                        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-earth-americas text-sky-400"></i> Sezione 4.3 Dimensionamento del Mercato (TAM, SAM, SOM Anno 3)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-slate-400 uppercase">TAM (Mondo)</span>
+                                    <div class="text-2xl font-black text-white font-mono mt-1">128 Mrd €</div>
+                                    <p class="text-[11px] text-slate-400 mt-2 font-mono">2.000.000.000 famiglie × 8 × 8 €</p>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-800">Scalabilità globale dell'architettura Cloud/LLM su 2 miliardi di famiglie.</p>
+                            </div>
+                            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-slate-400 uppercase">SAM (Italia - ISTAT)</span>
+                                    <div class="text-2xl font-black text-amber-400 font-mono mt-1">1,60 Mrd €</div>
+                                    <p class="text-[11px] text-slate-400 mt-2 font-mono">25.000.000 famiglie × 8 × 8 €</p>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-800">Calcolato su 25 milioni di nuclei familiari censiti ufficialmente da ISTAT.</p>
+                            </div>
+                            <div class="bg-slate-950/70 border border-sky-500/40 rounded-2xl p-4 flex flex-col justify-between shadow-lg shadow-sky-950/20">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-sky-400 uppercase">SOM (Dual-City Anno 3)</span>
+                                    <div class="text-2xl font-black text-sky-400 font-mono mt-1">1,536 Mln €</div>
+                                    <p class="text-[11px] text-slate-300 mt-2 font-mono">24.000 famiglie × 8 × 8 €</p>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-800">Milano (750k) + Napoli (380k) = 1.130.000 famiglie. Penetrazione ultra-conservativa 2,12%.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: VALIDAZIONE LEAN & LIQUIDITÀ (Cap. 5) -->
+                <div id="dossier-pane-lean" class="dossier-pane hidden space-y-6">
+                    <!-- Funnel in 5 step -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2.5">
+                            <i class="fa-solid fa-filter text-amber-400"></i> 5.1 La Scaletta di Validazione (da Opinioni a Comportamenti Reali)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-amber-400 font-bold font-mono">1. NLP Recensioni</span>
+                                <p class="text-slate-400 mt-1">Scraping recensioni negative competitor per estrarre parole di frustrazione.</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-amber-400 font-bold font-mono">2. Interviste</span>
+                                <p class="text-slate-400 mt-1">10 pro e 30 homeowner. Soglia: ≥ 30% conferma problema.</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-amber-400 font-bold font-mono">3. Survey</span>
+                                <p class="text-slate-400 mt-1">50 pro e 150 homeowner. Soglia: ≥ 30% conferma interesse.</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="text-amber-400 font-bold font-mono">4. Smoke Test</span>
+                                <p class="text-slate-400 mt-1">Pre-sale landing con 300 visite in 8 sett. CR ≥ 2% (≥ 6 contatti).</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-emerald-500/40">
+                                <span class="text-emerald-400 font-bold font-mono">5. Pilot Project MVP</span>
+                                <p class="text-slate-300 mt-1">8 pro per 8 settimane. Soglia: retention ≥ 5/8 (62,5%).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Ipotesi Critiche Liquidità -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2.5">
+                            <i class="fa-solid fa-network-wired text-sky-400"></i> 5.2 Le 3 Ipotesi Critiche sulla Liquidità del Marketplace (Clustered Network)
+                        </h4>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                                    <tr>
+                                        <th class="p-3">Ipotesi</th>
+                                        <th class="p-3">Assunzione Testata</th>
+                                        <th class="p-3">KPI Misurato</th>
+                                        <th class="p-3">Regola Decisionale (Reject vs Validate)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 font-sans text-slate-300">
+                                    <tr>
+                                        <td class="p-3 font-bold text-amber-400 font-mono">H1: B2B Acquisition via Subsidy</td>
+                                        <td class="p-3">Il 1° mese gratuito abbatte la frizione tecnologica nell'area geofenced.</td>
+                                        <td class="p-3 font-mono">Conversion Rate onboarding</td>
+                                        <td class="p-3">
+                                            <span class="text-red-400">&lt; 5%: Rigettata</span><br>
+                                            <span class="text-emerald-400 font-bold">≥ 5%: Validata (basso CAC)</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-sky-400 font-mono">H2: Critical Mass &amp; SLA Enforcement</td>
+                                        <td class="p-3">Geofencing su singolo CAP (Milano Centro 20121) garantisce densità e risposte &lt; 5 min.</td>
+                                        <td class="p-3 font-mono">Fill Rate (% ticket accettati) e Time-to-Match</td>
+                                        <td class="p-3">
+                                            <span class="text-red-400">Fill Rate &lt; 70% o TTM &gt; 15 min: Rigettata</span><br>
+                                            <span class="text-emerald-400 font-bold">80% ticket in &lt; 5 min: Validata → espansione CAP</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-emerald-400 font-mono">H3: Retention &amp; Willingness to Pay</td>
+                                        <td class="p-3">Finito il mese gratis, gli artigiani riconoscono il valore dello Zero Dry Runs e pagano la fee (testata a 10 €).</td>
+                                        <td class="p-3 font-mono">Churn Rate a 30 gg &amp; Free-to-Paid Conversion</td>
+                                        <td class="p-3">
+                                            <span class="text-red-400">Churn &gt; 50%: Rigettata</span><br>
+                                            <span class="text-emerald-400 font-bold">Conversione paganti &gt; 60%: Validata</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PRE-MORTEM & RISK MANAGEMENT (Cap. 6) -->
+                <div id="dossier-pane-risk" class="dossier-pane hidden space-y-4">
+                    <div class="bg-gradient-to-r from-red-950/30 via-slate-900 to-red-950/30 border border-red-500/30 rounded-2xl p-4">
+                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-red-400"></i> Metodologia Negative Backcasting (Falchi - Risk Management)
+                        </h4>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Applicato il "disciplined pessimism": immaginata la startup fallita a 24 mesi per risalire alle 5 cause radice con indicatori precoci e mitigazioni deterministiche.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <!-- 6.1 Safety Misclassification -->
+                        <div class="bg-slate-950/70 border border-red-500/40 p-4 rounded-2xl space-y-2">
+                            <div class="flex items-center justify-between border-b border-red-500/20 pb-2">
+                                <strong class="text-red-400 font-bold">6.1 Rischio AI Sicurezza (Misclassification)</strong>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-300">Critico</span>
+                            </div>
+                            <p class="text-slate-300"><strong>Causa:</strong> L'AI classifica una fuga di gas o principio d'incendio come riparazione ordinaria.</p>
+                            <p class="text-amber-300"><strong>Mitigazione Tecnica:</strong> <em>Hardcoded Safety Rejection</em>: filtro deterministico su parole chiave ("gas", "fumo", "scintille"). Il sistema blocca lo scheduling e ordina all'utente di chiamare il 112 / 115.</p>
+                        </div>
+
+                        <!-- 6.2 Privacy & GDPR -->
+                        <div class="bg-slate-950/70 border border-slate-800 p-4 rounded-2xl space-y-2">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <strong class="text-amber-400 font-bold">6.2 Violazioni Privacy e GDPR</strong>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">Compliance</span>
+                            </div>
+                            <p class="text-slate-300"><strong>Causa:</strong> Gestione impropria di dati biometrici vocali e indirizzi geolocalizzati.</p>
+                            <p class="text-slate-300"><strong>Mitigazione Tecnica:</strong> <em>Data Minimization &amp; Ephemeral Storage</em>: file audio effimeri non memorizzati su disco permanente; de-identificazione prima dell'inferenza Gemini.</p>
+                        </div>
+
+                        <!-- 6.3 Liquidity Failure -->
+                        <div class="bg-slate-950/70 border border-slate-800 p-4 rounded-2xl space-y-2">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <strong class="text-sky-400 font-bold">6.3 Liquidity Failure (Massa Critica)</strong>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300">Mercato</span>
+                            </div>
+                            <p class="text-slate-300"><strong>Causa:</strong> Fallimento nel chicken-and-egg problem a Milano e Napoli (Fill rate &lt; 70% o TTM &gt; 15m).</p>
+                            <p class="text-slate-300"><strong>Mitigazione:</strong> <em>Supply Hacking</em>: stop temporaneo B2C e accordi B2B diretti con agenzie di facility management per imbarcare blocchi di 10-15 tecnici alla volta sussidiando i primi interventi.</p>
+                        </div>
+
+                        <!-- 6.4 Platform Leakage -->
+                        <div class="bg-slate-950/70 border border-emerald-500/40 p-4 rounded-2xl space-y-2">
+                            <div class="flex items-center justify-between border-b border-emerald-500/20 pb-2">
+                                <strong class="text-emerald-400 font-bold">6.4 Platform Leakage / Disintermediazione</strong>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Strategico</span>
+                            </div>
+                            <p class="text-slate-300"><strong>Causa:</strong> Cliente e artigiano si scambiano il numero per lavorare in nero e saltare la fee.</p>
+                            <p class="text-emerald-300"><strong>Mitigazione:</strong> <em>Garanzia Digitale 12 Mesi</em> e <em>Home Health Report</em> validi solo se la transazione si chiude in piattaforma; Rejection Penalty (-0,20) su Reliability Score per il professionista.</p>
+                        </div>
+                    </div>
+
+                    <!-- 6.5 SaaS Pivot Box -->
+                    <div class="bg-slate-950/80 border border-slate-800 p-4 rounded-xl flex items-center justify-between gap-4 text-xs">
+                        <div>
+                            <strong class="text-white block font-semibold">6.5 Professional Churn &amp; SaaS Subscription Pivot</strong>
+                            <p class="text-slate-400 mt-0.5">Se gli artigiani rifiutano la fee a consumo: passaggio a canone fisso flat da <strong>19 €/mese</strong> per lead ordinari illimitati, mantenendo la fee variabile solo sulle emergenze urgenti.</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold font-mono whitespace-nowrap">Pivot 19 €/mese</span>
+                    </div>
+                </div>
+
+                <!-- TAB 4: DOMANDE TRABOCCHETTO & UNIT ECONOMICS (Cap. 9 & 10) -->
+                <div id="dossier-pane-qa" class="dossier-pane hidden space-y-5">
+                    <div class="bg-slate-950/60 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2.5">
+                            <i class="fa-solid fa-comments text-amber-400"></i> Tre Domande "Trabocchetto" del Prof. Bonaccorsi (e come rispondere)
+                        </h4>
+
+                        <!-- Question 1 -->
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-xs font-bold text-amber-300">1. "Perché nella sezione 4.3.2 parlate di fee media di 8 €, mentre nell'Ipotesi 3 e nella Disintermediazione parlate di 10 €?"</span>
+                            <p class="text-xs text-slate-300 leading-relaxed pl-3 border-l-2 border-amber-500/40">
+                                <em>"Professore, 10 € è il prezzo puntuale fissato per il test pilota (MVP) sugli interventi tecnici standard per testare la Willingness to Pay degli artigiani. Quando però nel Capitolo 4 abbiamo modellato TAM/SAM/SOM sull'intero anno, abbiamo incluso anche i servizi stagionali a basso margine (giardinaggio o manutenzione ordinaria a 4 €) insieme alle urgenze (15 €). La media ponderata (blended fee) su 8 interventi annui scende quindi prudenzialmente a 8 € per ticket."</em>
+                            </p>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-xs font-bold text-amber-300">2. "Come fate a impedire che il cliente e l'idraulico si scambino il numero e non usino più la vostra app?"</span>
+                            <p class="text-xs text-slate-300 leading-relaxed pl-3 border-l-2 border-amber-500/40">
+                                <em>"È il rischio classico di Disintermediation o Platform Leakage analizzato nel Capitolo 6. Lo mitighiamo su entrambi i lati: lato B2C il servizio è gratuito e rilasciamo una Garanzia Digitale sull'intervento e l'Home Health Report (libretto sanitario della casa) solo se il ticket viene chiuso in piattaforma. Lato B2B, se l'artigiano rifiuta o scavalca subisce la Rejection Penalty (-0,20 sul Reliability Score) perdendo visibilità nel dispatching per tutti i nuovi clienti dell'area; inoltre è previsto il pivot a un abbonamento SaaS flat da 19 €/mese."</em>
+                            </p>
+                        </div>
+
+                        <!-- Question 3 -->
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-xs font-bold text-amber-300">3. "Qual è la vostra struttura dei costi e come difendete la marginalità se le chiamate alle API di Gemini aumentano?"</span>
+                            <p class="text-xs text-slate-300 leading-relaxed pl-3 border-l-2 border-amber-500/40">
+                                <em>"Abbiamo lavorato direttamente sull'architettura dei dati (Cap. 7.2): poiché ogni triage inietta il catalogo lavori nel prompt dell'LLM, abbiamo creato il livello di storage minificato su singola riga (jsons/jobs.json) con chiavi condensate di 1-4 lettere e senza valori nulli. Questo abbatte drasticamente i token di input, mantenendo il costo variabile unitario (v) inferiore a 0,05 € a fronte di un ricavo medio (p) di 8 €. Il Contribution Margin Ratio è vicinissimo al 99%."</em>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Canale di ingresso B2C note -->
+                    <div class="bg-slate-950/60 border border-slate-800 p-4 rounded-xl text-xs space-y-1.5">
+                        <span class="text-slate-400 font-semibold uppercase tracking-wider block">Nota di Difesa Orale: Web App vs WhatsApp</span>
+                        <p class="text-slate-300">
+                            Il prototipo funzionante è una Web App reattiva "zero-install" con registrazione vocale integrata via Web Audio API che replica l'esperienza d'uso a cui gli utenti sono abituati su WhatsApp; l'integrazione con le API di WhatsApp Business è concepita come possibile front-end addizionale collegato al medesimo backend Flask.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center text-xs">
+                <span class="text-slate-500 font-mono">Dossier Ricevimento • General-Purpose AI (Problem-Fix AI)</span>
+                <button type="button" onclick="document.getElementById('dossier-bonaccorsi-modal').classList.add('hidden')" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors">
+                    Chiudi Dossier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- GARANZIA DIGITALE & HOME HEALTH REPORT MODAL                   -->
+    <!-- Mitigazione Platform Leakage (Sez. 6.4)                        -->
+    <!-- ============================================================== -->
+    <div id="home-health-report-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center z-[85] p-4 backdrop-blur-md">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col relative overflow-hidden">
+            <!-- Header -->
+            <div class="p-6 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xl shadow">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            Garanzia Digitale AI &amp; Libretto Sanitario Impianti
+                        </h3>
+                        <p class="text-xs text-slate-400">Home Health Report Ufficiale • Piattaforma Problem-Fix AI</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('home-health-report-modal').classList.add('hidden')" class="text-slate-400 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div id="home-health-report-body" class="p-6 flex-1 overflow-y-auto space-y-5 text-xs text-slate-300">
+                <!-- Dynamically filled by renderHomeHealthReportModal() -->
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center">
+                <span class="text-[11px] text-slate-500 font-mono">Certificazione AI Zero Dry Runs • 12 Mesi di Copertura</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold flex items-center gap-1.5 transition-colors text-xs">
+                        <i class="fa-solid fa-print"></i> Stampa Certificato
+                    </button>
+                    <button type="button" onclick="document.getElementById('home-health-report-modal').classList.add('hidden')" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all text-xs">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- RATING MODAL (Technical Intervention and Application Service Rating - Users Only) -->
     <div id="rating-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[80] p-4 backdrop-blur-sm">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg p-6 relative max-h-[92vh] overflow-y-auto">
@@ -928,10 +1305,19 @@
         <!-- CHAT AREA -->
         <div id="chat-area" class="flex-1 flex flex-col bg-slate-900 relative">
             
-            <!-- RESTORED: Top Right Profile Icon & Dropdown -->
+            <!-- Top Right Profile Icon, Dossier, Home Health & Dropdown -->
             <div class="h-16 border-b border-slate-800 flex items-center justify-between px-6 flex-shrink-0 relative bg-slate-950/50">
                 
-                <div class="w-10"></div> <!-- Left spacer for center balance -->
+                <div class="flex items-center gap-2 z-10">
+                    <button type="button" id="open-dossier-btn" class="px-3 py-1.5 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+                        <i class="fa-solid fa-graduation-cap text-amber-400"></i>
+                        <span class="hidden md:inline">Dossier Bonaccorsi</span>
+                    </button>
+                    <button type="button" id="open-home-health-btn" class="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+                        <i class="fa-solid fa-shield-heart text-emerald-400"></i>
+                        <span class="hidden md:inline">Libretto Casa &amp; Garanzie</span>
+                    </button>
+                </div>
                 
                 <h1 class="absolute left-1/2 transform -translate-x-1/2 text-lg font-semibold text-slate-200 text-center w-full max-w-md hidden sm:block">Chat with your personal problem-fixing AI</h1>
                 <h1 class="absolute left-1/2 transform -translate-x-1/2 text-lg font-semibold text-slate-200 sm:hidden">Problem-Fix AI</h1>
@@ -959,6 +1345,14 @@
                                 <span>My Tickets</span>
                             </span>
                             <span id="user-tickets-badge" class="px-2 py-0.5 text-xs bg-orange-600/30 text-orange-400 border border-orange-500/40 rounded-full font-bold">0</span>
+                        </button>
+                        <button id="menu-home-health-btn" class="w-full text-left px-4 py-2 text-sm text-emerald-400 hover:bg-slate-700/80 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-shield-heart text-emerald-400 w-5 text-center"></i>
+                            <span>Libretto Casa &amp; Garanzie</span>
+                        </button>
+                        <button id="menu-dossier-btn" class="w-full text-left px-4 py-2 text-sm text-amber-400 hover:bg-slate-700/80 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-graduation-cap text-amber-400 w-5 text-center"></i>
+                            <span>Dossier Bonaccorsi</span>
                         </button>
                         <button id="open-profile-btn" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-700/80 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-gear text-slate-400 w-5 text-center"></i>
@@ -1069,6 +1463,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-3">
+                <button type="button" id="pro-open-dossier-btn" class="px-3.5 py-2 bg-gradient-to-r from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-amber-400"></i>
+                    <span class="hidden md:inline">Dossier Bonaccorsi</span>
+                </button>
                 <button type="button" id="open-pro-schedule-page-btn" class="px-3.5 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-lg text-sm font-bold shadow-md shadow-orange-950/40 transition-all flex items-center gap-2 active:scale-95">
                     <i class="fa-solid fa-calendar-days text-amber-200"></i>
                     <span>Hours &amp; Appointments</span>
@@ -1201,6 +1599,182 @@
                             </div>
                         </div>
                         <span id="dash-total-jobs" class="text-xl font-mono font-bold text-white">2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B2B REMUNERATION & VALUE-BASED PRICING (4.2 Giustificazione Parametri Prof. Bonaccorsi) -->
+            <div id="pro-remuneration-section" class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6 shadow-xl space-y-6 relative overflow-hidden">
+                <!-- Watermark Background Icon -->
+                <div class="absolute -right-6 -bottom-6 text-9xl text-indigo-500/5 select-none pointer-events-none">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+
+                <!-- Section Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500/20 to-indigo-500/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30 shadow-inner">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h3 class="text-xl font-bold text-white tracking-tight">Modello di Remunerazione B2B &amp; Value-Based Pricing</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 uppercase tracking-wider">Sez. 4.2 Prof. Bonaccorsi</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Giustificazione dei parametri di domanda annua (8 ticket/famiglia) e Lead Fee differenziate a tutela dei margini dell'artigiano.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-2 shadow-sm animate-pulse">
+                            <i class="fa-solid fa-gift text-emerald-400"></i> Promo Supply-Side: 1° Mese Gratuito (0 € Fee)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Blended Lead Fee -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-indigo-500/40 transition-colors">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Blended Lead Fee</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">MEDIA</span>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-extrabold text-white font-mono">8 €</span>
+                                <span class="text-xs text-slate-400">/ ticket</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">Media ponderata per ticket accettato sulla piattaforma.</p>
+                    </div>
+
+                    <!-- Tier Emergenza Alto Valore -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-amber-500/40 transition-colors">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">Tier Emergenza</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">ALTO VALORE</span>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-extrabold text-amber-400 font-mono">15 €</span>
+                                <span class="text-xs text-slate-400">/ ticket</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">Guasti idraulici ed elettrici urgenti a valore elevato.</p>
+                    </div>
+
+                    <!-- Tier Micro-task Ordinari -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Micro-task Ordinari</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">MARGINI PROTETTI</span>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-extrabold text-emerald-400 font-mono">4 €</span>
+                                <span class="text-xs text-slate-400">/ ticket</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">Giardinaggio e piccoli lavori per tutelare i margini.</p>
+                    </div>
+
+                    <!-- Ricavo Annuo / Famiglia Attiva -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-sky-500/40 transition-colors">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-sky-400 uppercase tracking-wider">Ricavo Annuo / Famiglia</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30">8 × 8 €</span>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-extrabold text-sky-400 font-mono">64 €</span>
+                                <span class="text-xs text-slate-400">/ anno</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-800/80">8 ticket/anno × 8 € blended lead fee per famiglia attiva.</p>
+                    </div>
+                </div>
+
+                <!-- Parameter Justification Breakdown Grid (Bonaccorsi Dossier) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Tier Manutenzione Stagionale e Ordinaria -->
+                    <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs border border-emerald-500/20">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </span>
+                                <h5 class="text-sm font-bold text-white">Manutenzione Stagionale &amp; Ordinaria</h5>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">5 ticket/anno</span>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[11px]"></i>
+                                <span><strong>Giardinaggio:</strong> minimo 3 ticket nella stagione estiva (sfalcio, potatura siepi, gestione impianto irrigazione).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[11px]"></i>
+                                <span><strong>Controllo Caldaia &amp; Climatizzazione:</strong> 2 ticket/anno (check pre-inverno caldaia + sanificazione estiva split).</span>
+                            </li>
+                        </ul>
+                        <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Applicazione Value-Based Pricing:</span>
+                            <span class="font-bold text-emerald-400 font-mono">Fee Ridotta: 4 €</span>
+                        </div>
+                    </div>
+
+                    <!-- Tier Interventi Tecnici e di Emergenza -->
+                    <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs border border-amber-500/20">
+                                    <i class="fa-solid fa-bolt-lightning"></i>
+                                </span>
+                                <h5 class="text-sm font-bold text-white">Interventi Tecnici &amp; Emergenze</h5>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4 ticket/anno</span>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-amber-400 mt-0.5 text-[11px]"></i>
+                                <span><strong>Guasti Idraulici:</strong> 2 ticket/anno (perdite tubature, valvole di sicurezza, sifoni, collettori).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-amber-400 mt-0.5 text-[11px]"></i>
+                                <span><strong>Riparazioni Elettriche:</strong> 2 ticket/anno (scatto salvavita, corto circuiti, prese, quadri elettrici).</span>
+                            </li>
+                        </ul>
+                        <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Applicazione Value-Based Pricing:</span>
+                            <span class="font-bold text-amber-400 font-mono">Fee Premium: 15 €</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Lead Statement for the Professional -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-base border border-indigo-500/20">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase font-semibold">Stato Contabile Lead Fee Professionista</span>
+                            <div class="text-sm text-slate-200 mt-0.5">
+                                Lead Accettati: <strong id="pro-accepted-leads-count" class="text-white font-mono">0</strong> | 
+                                Valore Nominale: <strong id="pro-nominal-leads-value" class="text-amber-400 font-mono">0.00 €</strong> | 
+                                Effettivo Addebitato: <strong id="pro-actual-billed-value" class="text-emerald-400 font-mono">0.00 €</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-shield-halved text-emerald-400"></i> Risparmio Promo Lancio: <strong id="pro-promo-savings" class="font-mono">0.00 €</strong>
+                        </span>
                     </div>
                 </div>
             </div>

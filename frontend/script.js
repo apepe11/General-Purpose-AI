@@ -636,7 +636,11 @@ async function loadUserTickets() {
                     ${t.scheduled_date && t.scheduled_slot ? `<span class="text-[11px] font-bold text-sky-400 block mt-1"><i class="fa-solid fa-calendar-check mr-1"></i>${t.scheduled_date} (${t.scheduled_slot})</span>` : ''}
                 </td>
                 <td class="p-3.5 text-right whitespace-nowrap">
-                    ${t.professional_id ? `
+                    ${st === 'completed' ? `
+                        <button onclick="openHomeHealthReport('${t.id}')" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-lg text-[11px] font-bold transition-all inline-flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-shield-heart text-emerald-400 text-[10px]"></i> Garanzia &amp; Libretto
+                        </button>
+                    ` : (t.professional_id ? `
                         <button onclick="openBookingModal('${t.professional_id}', '${escapeHtml(t.professional_name || 'Professionista')}', '${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 shadow">
                             <i class="fa-solid fa-clock text-[10px]"></i> ${t.scheduled_date ? 'Cambia Orario' : 'Fissa Orario'}
                         </button>
@@ -644,7 +648,7 @@ async function loadUserTickets() {
                         <button onclick="openProsWithCategory('${escapeHtml(t.category || '')}')" class="px-2.5 py-1 bg-orange-600/80 hover:bg-orange-600 text-white rounded-lg text-[11px] font-semibold transition-all inline-flex items-center gap-1 shadow">
                             <i class="fa-solid fa-user-plus text-[10px]"></i> Assegna
                         </button>
-                    `}
+                    `)}
                 </td>
             `;
             tableBody.appendChild(row);
@@ -890,7 +894,7 @@ if (submitAppFeedbackBtn) {
     });
 }
 
-window.updateTicketStatus = async function(ticketId, newStatus) {
+window.updateTicketStatus = async function(ticketId, newStatus, feeVal) {
     if (newStatus === 'rejected') {
         const ok = confirm("Attenzione: rifiutare un ordine di lavoro applica una penalità di -0.2 punti al tuo Reliability Score, riducendo la visibilità e le assegnazioni future. Confermi il rifiuto?");
         if (!ok) return;
@@ -901,7 +905,16 @@ window.updateTicketStatus = async function(ticketId, newStatus) {
             method: 'PUT', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: newStatus, professionalId: currentUser })
         });
-        if (res.ok) { await loadProDashboard(); } 
+        if (res.ok) { 
+            const resData = await res.json();
+            if (newStatus === 'in_progress' || newStatus === 'accepted') {
+                const fInfo = resData.leadFeeInfo || {};
+                const feeApplied = fInfo.fee ?? (feeVal || 8.0);
+                const toastMsg = `Intervento preso in carico con successo!\n• Lead Fee Piattaforma: ${feeApplied} € (${fInfo.tierName || 'Value-Based Pricing'})\n• Promo Supply-Side (1° Mese Gratuito): 0.00 € addebitati (Sconto 100% Onboarding)`;
+                alert(toastMsg);
+            }
+            await loadProDashboard(); 
+        } 
         else { alert("Errore aggiornamento stato ticket"); }
     } catch (e) { alert("Errore di connessione: " + e.message); }
 };
@@ -963,6 +976,17 @@ async function loadProDashboard() {
             }
         }
 
+        const b2b = data.b2bEconomics || {};
+        const pMetrics = b2b.professionalMetrics || {};
+        const accLeadsEl = document.getElementById('pro-accepted-leads-count');
+        if (accLeadsEl) accLeadsEl.textContent = pMetrics.totalAcceptedTickets ?? 0;
+        const nomValueEl = document.getElementById('pro-nominal-leads-value');
+        if (nomValueEl) nomValueEl.textContent = `${(pMetrics.grossLeadFeeValue ?? 0.0).toFixed(2)} €`;
+        const actValueEl = document.getElementById('pro-actual-billed-value');
+        if (actValueEl) actValueEl.textContent = `${(pMetrics.actualFeesBilled ?? 0.0).toFixed(2)} €`;
+        const savingsEl = document.getElementById('pro-promo-savings');
+        if (savingsEl) savingsEl.textContent = `${(pMetrics.promoSavingsFirstMonth ?? 0.0).toFixed(2)} €`;
+
         const tickets = data.tickets || [];
         const countBadge = document.getElementById('dash-ticket-count-badge');
         const activeTickets = tickets.filter(t => t.status === 'pending' || t.status === 'in_progress');
@@ -990,11 +1014,27 @@ async function loadProDashboard() {
                 const dateStr = new Date(t.createdAt).toLocaleString('it-IT');
                 let statusBadge = ''; let actionButtons = '';
 
+                const leadFee = Number(t.leadFee ?? (t.category === 'Gardening' || t.category === 'Giardinaggio' || t.category === 'Masonry' || t.category === 'Muratura' ? 4 : ((t.urgency && t.urgency.toLowerCase().includes('emerg')) ? 15 : 8)));
+                const isEmergencyFee = leadFee >= 15;
+                const isMicrotaskFee = leadFee <= 4;
+                const feeBadgeClass = isEmergencyFee 
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' 
+                    : (isMicrotaskFee ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30');
+                const feeTierLabel = isEmergencyFee ? 'Emergenza (15 €)' : (isMicrotaskFee ? 'Micro-task (4 €)' : 'Blended (8 €)');
+                const leadFeeBadge = `
+                    <span class="px-2.5 py-0.5 rounded text-xs font-bold ${feeBadgeClass} border flex items-center gap-1.5 shadow-sm" title="Value-Based Pricing (Sez. 4.2 Prof. Bonaccorsi): Lead Fee ${leadFee} €">
+                        <i class="fa-solid fa-coins text-[11px]"></i>
+                        <span>Lead Fee B2B: <strong>${leadFee} €</strong></span>
+                        <span class="text-[10px] font-normal opacity-90 hidden sm:inline">(${feeTierLabel})</span>
+                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 ml-0.5">Promo: 0 €</span>
+                    </span>
+                `;
+
                 if (t.status === 'pending') {
                     statusBadge = '<span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1"><i class="fa-solid fa-hourglass-start"></i> In Attesa di Accettazione</span>';
                     actionButtons = `
-                        <button onclick="updateTicketStatus('${t.id}', 'in_progress')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-[0_0_12px_rgba(16,185,129,0.3)] transition-all flex items-center gap-1.5">
-                            <i class="fa-solid fa-check"></i> Accetta Intervento (Rispetta SLA 5 min)
+                        <button onclick="updateTicketStatus('${t.id}', 'in_progress', ${leadFee})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-[0_0_12px_rgba(16,185,129,0.3)] transition-all flex items-center gap-1.5" title="Accetta commessa (Lead Fee: ${leadFee} € - Azzerata con promo 1° Mese Gratuito)">
+                            <i class="fa-solid fa-check"></i> Accetta Intervento (Lead Fee: ${leadFee}€ &rarr; 0€ Promo)
                         </button>
                         <button onclick="updateTicketStatus('${t.id}', 'rejected')" class="px-3 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 rounded-lg text-xs font-semibold border border-red-500/30 transition-all flex items-center gap-1.5">
                             <i class="fa-solid fa-xmark"></i> Rifiuta (-0.2 Penale)
@@ -1050,6 +1090,7 @@ async function loadProDashboard() {
                                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1">
                                     <i class="fa-solid fa-fire"></i> Urgenza: ${t.urgency}
                                 </span>
+                                ${leadFeeBadge}
                             </div>
                             <span class="text-xs text-slate-500 font-mono">${dateStr}</span>
                         </div>
@@ -1277,10 +1318,14 @@ window.confirmUserTicket = async function(cardId, encodedTicketJson) {
 
 window.confirmAndDispatchTicket = window.confirmUserTicket;
 
-function appendAiMessage(text, shouldSpeak = true, ticket = null, availableJobs = []) {
+function appendAiMessage(text, shouldSpeak = true, ticket = null, availableJobs = [], isSafetyHazard = false) {
     removeAiLoading();
 
-    if (!ticket && typeof text === 'string') {
+    const isSafety = isSafetyHazard || (typeof text === 'string' && (text.includes('PROTOCOLLO DETERMINISTICO DI SICUREZZA') || text.includes('Hardcoded Safety Rejection') || text.includes('EMERGENZA DI SICUREZZA')));
+
+    if (isSafety) {
+        ticket = null;
+    } else if (!ticket && typeof text === 'string') {
         const jsonMatch = text.match(/```(?:ticket_json|json)?\s*(\{[\s\S]*?\})\s*```/i);
         if (jsonMatch) {
             try {
@@ -1295,7 +1340,34 @@ function appendAiMessage(text, shouldSpeak = true, ticket = null, availableJobs 
     const formatted = formatMarkdown(text);
     let ticketCardHtml = '';
 
-    if (ticket) {
+    if (isSafety) {
+        ticketCardHtml = `
+            <div class="mt-4 bg-gradient-to-br from-red-950 via-slate-900 to-red-950 border-2 border-red-500 rounded-2xl p-5 shadow-[0_0_30px_rgba(239,68,68,0.35)] text-left relative overflow-hidden">
+                <div class="flex items-center gap-3 border-b border-red-500/30 pb-3 mb-3">
+                    <span class="w-10 h-10 rounded-xl bg-red-600/30 text-red-400 flex items-center justify-center text-xl border border-red-500/40">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 text-red-400">
+                            Blocco Deterministico di Sicurezza (Cap. 6.1)
+                        </h4>
+                        <span class="text-xs text-red-300 font-semibold">Scheduling Ticket BLOCCATO per potenziale pericolo vitale</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-200 mb-4 leading-relaxed font-sans">
+                    Rilevato grave rischio di incolumità (gas, fumo, scintille o principio di incendio). A termini del protocollo di Risk Management e governance AI (Prof. Falchi - Cap. 6.1), la procedura di assegnazione tecnica è determinatamente sospesa. Evacuare immediatamente l'immobile.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-red-500/20">
+                    <a href="tel:112" class="px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-[0_0_15px_rgba(239,68,68,0.5)] transition-all flex items-center justify-center gap-2 text-center">
+                        <i class="fa-solid fa-phone"></i> Chiama Emergenza 112
+                    </a>
+                    <a href="tel:115" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-red-300 border border-red-500/30 font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 text-center">
+                        <i class="fa-solid fa-fire-extinguisher"></i> Vigili del Fuoco 115
+                    </a>
+                </div>
+            </div>
+        `;
+    } else if (ticket) {
         let urgencyBadgeClass = "bg-amber-500/20 text-amber-400 border border-amber-500/30";
         const urg = (ticket.urgency || '').toLowerCase();
         if (urg.includes('emergenza') || urg.includes('2h')) urgencyBadgeClass = "bg-red-500/20 text-red-400 border border-red-500/30";
@@ -1520,7 +1592,7 @@ async function sendTextToGemini(text) {
         if (!res.ok) throw new Error(data.error || 'Errore nella risposta dal server');
 
         currentInteractionId = data.interactionId;
-        appendAiMessage(data.response, true, data.ticket, data.available_jobs);
+        appendAiMessage(data.response, true, data.ticket, data.available_jobs, Boolean(data.safety_rejection || data.safetyHazard));
         refreshSidebarOnly();
     } catch (err) {
         removeAiLoading();
@@ -1547,7 +1619,7 @@ async function sendAudioToGemini(blob, mimeType) {
         if (!res.ok) throw new Error(data.error || 'Errore nella comprensione del vocale');
 
         currentInteractionId = data.interactionId;
-        appendAiMessage(data.response, true, data.ticket, data.available_jobs);
+        appendAiMessage(data.response, true, data.ticket, data.available_jobs, Boolean(data.safety_rejection || data.safetyHazard));
         refreshSidebarOnly();
     } catch (err) {
         removeAiLoading();
@@ -3690,3 +3762,259 @@ window.deleteScheduleFromPage = deleteScheduleFromPage;
 window.loadPageCalendarSlots = loadPageCalendarSlots;
 window.loadPageAppointmentsList = loadPageAppointmentsList;
 window.loadPageWorkingHours = loadPageWorkingHours;
+
+// ==============================================================
+// DOSSIER DI PREPARAZIONE AL RICEVIMENTO (Prof. Bonaccorsi)
+// ==============================================================
+function switchDossierTab(tabId) {
+    document.querySelectorAll('.dossier-pane').forEach(p => p.classList.add('hidden'));
+    const targetPane = document.getElementById(`dossier-pane-${tabId}`);
+    if (targetPane) targetPane.classList.remove('hidden');
+
+    document.querySelectorAll('.dossier-tab-btn').forEach(btn => {
+        btn.classList.remove('border-amber-500', 'text-amber-400');
+        btn.classList.add('border-transparent', 'text-slate-400');
+    });
+
+    const activeBtn = document.getElementById(`dossier-tab-btn-${tabId}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+        activeBtn.classList.add('border-amber-500', 'text-amber-400');
+    }
+}
+window.switchDossierTab = switchDossierTab;
+
+function openDossierModal() {
+    const modal = document.getElementById('dossier-bonaccorsi-modal');
+    if (modal) modal.classList.remove('hidden');
+    if (profileDropdown) profileDropdown.classList.add('hidden');
+    switchDossierTab('economics');
+}
+window.openDossierModal = openDossierModal;
+
+const openDossierBtn = document.getElementById('open-dossier-btn');
+if (openDossierBtn) openDossierBtn.addEventListener('click', openDossierModal);
+
+const proOpenDossierBtn = document.getElementById('pro-open-dossier-btn');
+if (proOpenDossierBtn) proOpenDossierBtn.addEventListener('click', openDossierModal);
+
+const menuDossierBtn = document.getElementById('menu-dossier-btn');
+if (menuDossierBtn) menuDossierBtn.addEventListener('click', openDossierModal);
+
+const closeDossierModalBtn = document.getElementById('close-dossier-modal-btn');
+if (closeDossierModalBtn) closeDossierModalBtn.addEventListener('click', () => {
+    const modal = document.getElementById('dossier-bonaccorsi-modal');
+    if (modal) modal.classList.add('hidden');
+});
+
+// ==============================================================
+// GARANZIA DIGITALE & HOME HEALTH REPORT (Cap. 6.4)
+// Mitigazione Platform Leakage / Disintermediazione
+// ==============================================================
+async function openHomeHealthReport(ticketId) {
+    const modal = document.getElementById('home-health-report-modal');
+    const body = document.getElementById('home-health-report-body');
+    if (!modal || !body) return;
+
+    body.innerHTML = `
+        <div class="py-12 text-center text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-400 mb-3"></i>
+            <p>Generazione certificato di conformità e libretto casa in corso...</p>
+        </div>
+    `;
+    modal.classList.remove('hidden');
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/home-health-report`);
+        if (!res.ok) throw new Error("Report non disponibile o ticket non trovato.");
+        const data = await res.json();
+        renderHomeHealthReportModal(data);
+    } catch (e) {
+        body.innerHTML = `
+            <div class="p-4 bg-red-950/50 border border-red-500/30 rounded-xl text-red-300 text-center">
+                <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 text-red-400"></i>
+                <p>${escapeHtml(e.message || "Impossibile caricare il certificato di garanzia.")}</p>
+            </div>
+        `;
+    }
+}
+window.openHomeHealthReport = openHomeHealthReport;
+
+function renderHomeHealthReportModal(data) {
+    const body = document.getElementById('home-health-report-body');
+    if (!body) return;
+
+    const certId = data.guaranteeCertificateId || 'GR-PFX-UNKNOWN';
+    const status = data.certificateStatus || 'ATTIVO';
+    const isCompleted = data.isCompleted;
+    const healthIndex = data.homeHealthIndex || 98;
+    const homeowner = data.homeowner || {};
+    const pro = data.certifiedProfessional || {};
+    const tech = data.technicalIntervention || {};
+    const warranty = data.digitalWarranty || {};
+
+    body.innerHTML = `
+        <!-- Certificate Stamp Box -->
+        <div class="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-emerald-950/40 border border-emerald-500/50 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 text-9xl text-emerald-500/5 select-none pointer-events-none">
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/20 pb-3 mb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg font-bold">
+                        <i class="fa-solid fa-award"></i>
+                    </span>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 font-mono">Certificato Ufficiale di Garanzia AI</span>
+                        <h4 class="text-base font-bold text-white font-mono tracking-tight">${escapeHtml(certId)}</h4>
+                    </div>
+                </div>
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold font-mono ${isCompleted ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                        <i class="fa-solid ${isCompleted ? 'fa-circle-check' : 'fa-hourglass-half'} mr-1"></i> ${escapeHtml(status)}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Health Score Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <span class="text-[10px] text-slate-400 uppercase block font-semibold">Home Health Index</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span class="text-2xl font-black text-emerald-400 font-mono">${healthIndex}</span>
+                        <span class="text-xs text-slate-400">/ 100</span>
+                    </div>
+                    <span class="text-[10px] text-emerald-300 font-medium">Stato Impianti Eccellente</span>
+                </div>
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <span class="text-[10px] text-slate-400 uppercase block font-semibold">Copertura Garanzia</span>
+                    <div class="text-2xl font-black text-white font-mono mt-0.5">12 Mesi</div>
+                    <span class="text-[10px] text-slate-400">Manodopera &amp; Ricambi</span>
+                </div>
+                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <span class="text-[10px] text-slate-400 uppercase block font-semibold">Standard Tecnico</span>
+                    <div class="text-base font-bold text-sky-400 font-mono mt-1">Zero Dry Runs</div>
+                    <span class="text-[10px] text-slate-400">Ricambi verificati da AI</span>
+                </div>
+            </div>
+
+            <!-- Intervento e Ricambi -->
+            <div class="space-y-2.5 text-xs">
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800/80 pb-1.5">
+                        <span><strong>Immobile:</strong> ${escapeHtml(homeowner.address || 'Milano Centro (CAP 20121)')}</span>
+                        <span><strong>Data:</strong> ${escapeHtml(tech.executionDate || 'Recente')}</span>
+                    </div>
+                    <p class="text-slate-200"><strong>Diagnosi Certificata:</strong> ${escapeHtml(tech.diagnosis || 'Intervento qualificato')}</p>
+                    <p class="text-amber-300 font-mono text-[11px]"><strong>Ricambi Installati (Zero Dry Runs):</strong> ${escapeHtml(tech.installedPartsZeroDryRuns || 'Standard CE')}</p>
+                    <p class="text-slate-400 text-[11px]"><strong>Professionista Certificato:</strong> ${escapeHtml(pro.company || pro.name || 'Tecnico Autorizzato')} (Reliability Score: ${pro.reliabilityScore || '5.0'})</p>
+                </div>
+            </div>
+
+            <!-- Anti-Disintermediation Clause (Bonaccorsi Modulo 3 & Cap. 6.4) -->
+            <div class="mt-4 p-3.5 bg-slate-950/90 border border-amber-500/40 rounded-xl">
+                <div class="flex items-center gap-2 mb-1 text-amber-400 font-bold text-[11px] uppercase tracking-wider">
+                    <i class="fa-solid fa-shield-halved"></i> Clausola Anti-Disintermediazione (Prof. Bonaccorsi - Cap. 6.4)
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">
+                    ${escapeHtml(warranty.antiDisintermediationClause || "La presente Garanzia Digitale di 12 Mesi e il Libretto Sanitario Impianti hanno valore legale e contrattuale ESCLUSIVAMENTE se la transazione e l'intervento risultano registrati e conclusi all'interno della piattaforma Problem-Fix AI. Accordi privati al di fuori della piattaforma invalidano immediatamente ogni garanzia e tutela assicurativa.")}
+                </p>
+            </div>
+        </div>
+    `;
+}
+
+async function openUserHomeHealthPassport() {
+    if (!currentUser) return;
+    const modal = document.getElementById('home-health-report-modal');
+    const body = document.getElementById('home-health-report-body');
+    if (!modal || !body) return;
+
+    if (profileDropdown) profileDropdown.classList.add('hidden');
+    modal.classList.remove('hidden');
+    body.innerHTML = `
+        <div class="py-12 text-center text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-400 mb-3"></i>
+            <p>Caricamento Libretto Sanitario Impianti della Casa...</p>
+        </div>
+    `;
+
+    try {
+        const res = await fetch(`${BACKEND_URL}/api/user/${currentUser}/home-health-passport`);
+        if (!res.ok) throw new Error("Impossibile recuperare il libretto sanitario.");
+        const data = await res.json();
+        renderHomeHealthPassportModal(data);
+    } catch (e) {
+        body.innerHTML = `
+            <div class="p-4 bg-red-950/50 border border-red-500/30 rounded-xl text-red-300 text-center">
+                <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 text-red-400"></i>
+                <p>${escapeHtml(e.message || "Errore nel caricamento del passaporto.")}</p>
+            </div>
+        `;
+    }
+}
+window.openUserHomeHealthPassport = openUserHomeHealthPassport;
+
+function renderHomeHealthPassportModal(data) {
+    const body = document.getElementById('home-health-report-body');
+    if (!body) return;
+
+    const warranties = data.warranties || [];
+    const warrantiesHtml = warranties.length > 0 ? warranties.map(w => `
+        <div class="bg-slate-950/70 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between gap-3 text-xs">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="font-mono font-bold text-emerald-400">${escapeHtml(w.warrantyId)}</span>
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase">${escapeHtml(w.category)}</span>
+                </div>
+                <p class="text-slate-200 font-medium">${escapeHtml(w.diagnosis)}</p>
+                <span class="text-[11px] text-amber-300/90 font-mono block mt-1">Ricambi: ${escapeHtml(w.parts || 'Standard')}</span>
+            </div>
+            <div class="text-right flex-shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${w.isCovered ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">
+                    ${w.isCovered ? '<i class=\"fa-solid fa-check mr-1\"></i> Copertura Attiva' : 'In Corso'}
+                </span>
+                <span class="text-[10px] text-slate-500 block mt-1">${escapeHtml(w.professional)}</span>
+            </div>
+        </div>
+    `).join('') : '<p class="text-center text-slate-500 py-4">Nessun intervento registrato nel libretto sanitario.</p>';
+
+    body.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-emerald-950/40 border border-emerald-500/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/30">
+                        <i class="fa-solid fa-house-chimney-medical"></i>
+                    </span>
+                    <div>
+                        <h4 class="text-base font-bold text-white tracking-tight">Libretto Sanitario Impianti (Home Health Passport)</h4>
+                        <p class="text-xs text-slate-400">${escapeHtml(data.propertyAddress || 'Milano Centro (CAP 20121)')}</p>
+                    </div>
+                </div>
+                <div class="text-right font-mono bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800">
+                    <span class="text-[10px] text-slate-400 uppercase block font-sans">Indice Salute Casa</span>
+                    <span class="text-2xl font-black text-emerald-400">${data.homeHealthIndex || 98} / 100</span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-semibold uppercase text-slate-400 px-1">
+                    <span>Storico Garanzie &amp; Interventi Certificati (${warranties.length})</span>
+                    <span class="text-emerald-400 font-mono">${data.activeWarrantiesCount || 0} Garanzie Attive 12 Mesi</span>
+                </div>
+                <div class="space-y-2 max-h-72 overflow-y-auto pr-1">${warrantiesHtml}</div>
+            </div>
+
+            <div class="p-3.5 bg-slate-950/90 border border-amber-500/40 rounded-xl text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-amber-400 block mb-0.5"><i class="fa-solid fa-lock mr-1"></i> Protezione e Continuità della Garanzia</strong>
+                Ogni riparazione e ricambio registrati su Problem-Fix AI mantengono la validità legale della garanzia e del fascicolo dell'immobile. Gli interventi svolti privatamente fuori piattaforma decadono da qualsiasi responsabilità e tutela assicurativa (Cap. 6.4).
+            </div>
+        </div>
+    `;
+}
+
+const openHomeHealthBtn = document.getElementById('open-home-health-btn');
+if (openHomeHealthBtn) openHomeHealthBtn.addEventListener('click', openUserHomeHealthPassport);
+
+const menuHomeHealthBtn = document.getElementById('menu-home-health-btn');
+if (menuHomeHealthBtn) menuHomeHealthBtn.addEventListener('click', openUserHomeHealthPassport);
